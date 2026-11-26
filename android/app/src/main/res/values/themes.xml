@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="guinda">#611232</color>
+    <color name="guinda_oscuro">#4A0D24</color>
+    <color name="dorado">#C69D57</color>
+    <color name="crema">#FFFDF9</color>
+
+    <style name="Theme.CelayaReporta" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Mismo fondo que la intro con el logo oficial: no hay parpadeo al abrir. -->
+        <item name="android:windowBackground">@color/crema</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

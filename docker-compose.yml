@@ -1,0 +1,38 @@
+# Celaya Reporta: todo el servidor en un comando.
+#   1. cp puente/.env.ejemplo puente/.env   (y llenar los secretos)
+#   2. docker compose up -d
+# El municipio puede correrlo en sus propios servidores; no depende de ninguna nube.
+services:
+  puente:
+    build: ./puente
+    restart: unless-stopped
+    env_file: ./puente/.env
+    environment:
+      DB_MODO: postgres
+      DATABASE_URL: postgres://reporta:${POSTGRES_PASSWORD:-cambia-esta-clave}@db:5432/reporta
+      EVIDENCIAS_DIR: /app/datos/evidencias
+    volumes:
+      - evidencias:/app/datos/evidencias
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reporta
+      POSTGRES_USER: reporta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambia-esta-clave}
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reporta -d reporta"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  datos-db:
+  evidencias:

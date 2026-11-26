@@ -1,0 +1,95 @@
+// Configuración del puente. Todo sale de variables de entorno y se valida al
+// arrancar: en producción el servidor se NIEGA a levantarse si falta un secreto.
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { z } from "zod";
+
+const esquema = z.object({
+  ENTORNO: z.enum(["desarrollo", "produccion"]).default("desarrollo"),
+  PUERTO: z.coerce.number().int().default(8080),
+  HOST: z.string().default("0.0.0.0"),
+  /** Dirección pública del puente: se usa en las ligas de foto que ve la cuadrilla. */
+  URL_PUBLICA: z.string().url().default("http://localhost:8080"),
+
+  DB_MODO: z.enum(["pglite", "postgres"]).default("pglite"),
+  DATABASE_URL: z.string().optional(),
+  PGLITE_DIR: z.string().default("./datos/pg"),
+
+  /** "simulado" nunca toca el SIAC real. "real" habla con el servicio del municipio. */
+  SIAC_MODO: z.enum(["simulado", "real"]).default("simulado"),
+  SIAC_URL: z.string().url().default("http://td.celaya.biz:9095/WebService.asmx"),
+  SIAC_TIMEOUT_MS: z.coerce.number().int().default(15_000),
+  /** Clave de servicio para baches: el catálogo de pruebas no trae ninguna. */
+  SIAC_SERVICIO_BACHES: z.string().optional(),
+  PETICION_MAX: z.coerce.number().int().default(1000),
+
+  IA_MODO: z.enum(["simulado", "gemini"]).default("simulado"),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODELO: z.string().default("gemini-2.5-flash-lite"),
+  /** Modelo mayor para los casos dudosos. Vacío = no escalar. */
+  GEMINI_MODELO_ESCALA: z.string().default("gemini-2.5-flash"),
+  IA_TIMEOUT_MS: z.coerce.number().int().default(8_000),
+
+  SECRETO_TOKENS: z.string().optional(),
+  /** 32 bytes en base64 (AES-256-GCM) para el contacto que espera en la cola. */
+  CLAVE_CIFRADO: z.string().optional(),
+
+  EVIDENCIAS_DIR: z.string().default("./datos/evidencias"),
+  EVIDENCIAS_DIAS: z.coerce.number().int().default(120),
+  OSM_ARCHIVO: z.string().default("./datos/osm-celaya.json"),
+  CATALOGOS_DIR: z.string().default("./datos/siac-catalogos"),
+  SONDEO_MS: z.coerce.number().int().default(5 * 60_000),
+  ENVIO_MS: z.coerce.number().int().default(20_000),
+  /** Desactiva las tareas de fondo (pruebas automáticas). */
+  SIN_TAREAS: z.coerce.boolean().default(false),
+});
+
+export type Config = z.infer<typeof esquema> & {
+  secretoTokens: Buffer;
+  claveCifrado: Buffer;
+  /** En SIAC real fuera de producción se mandan datos de prueba, nunca los del vecino. */
+  modoPruebaSiac: boolean;
+};
+
+function secretosDesarrollo(ruta: string): { tokens: string; cifrado: string } {
+  if (existsSync(ruta)) return JSON.parse(readFileSync(ruta, "utf8"));
+  const s = { tokens: randomBytes(48).toString("base64"), cifrado: randomBytes(32).toString("base64") };
+  mkdirSync(dirname(ruta), { recursive: true });
+  writeFileSync(ruta, JSON.stringify(s, null, 2));
+  return s;
+}
+
+export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const base = esquema.parse(env);
+  const faltan: string[] = [];
+  let tokens = base.SECRETO_TOKENS;
+  let cifrado = base.CLAVE_CIFRADO;
+
+  if (base.ENTORNO === "produccion") {
+    if (!tokens || tokens.length < 32) faltan.push("SECRETO_TOKENS (mínimo 32 caracteres)");
+    if (!cifrado) faltan.push("CLAVE_CIFRADO (32 bytes en base64)");
+    if (base.DB_MODO === "postgres" && !base.DATABASE_URL) faltan.push("DATABASE_URL");
+    if (base.IA_MODO === "gemini" && !base.GEMINI_API_KEY) faltan.push("GEMINI_API_KEY");
+    if (base.URL_PUBLICA.startsWith("http://")) faltan.push("URL_PUBLICA con https://");
+  } else if (!tokens || !cifrado) {
+    const dev = secretosDesarrollo("./datos/secretos-dev.json");
+    tokens ??= dev.tokens;
+    cifrado ??= dev.cifrado;
+  }
+  if (base.DB_MODO === "postgres" && !base.DATABASE_URL) faltan.push("DATABASE_URL");
+  if (base.IA_MODO === "gemini" && !base.GEMINI_API_KEY) faltan.push("GEMINI_API_KEY");
+  if (faltan.length) {
+    throw new Error(`Configuración incompleta, el puente no arranca. Falta: ${[...new Set(faltan)].join(", ")}`);
+  }
+
+  const claveCifrado = Buffer.from(cifrado!, "base64");
+  if (claveCifrado.length !== 32) throw new Error("CLAVE_CIFRADO debe decodificar a 32 bytes");
+
+  return {
+    ...base,
+    secretoTokens: Buffer.from(tokens!, "utf8"),
+    claveCifrado,
+    modoPruebaSiac: base.SIAC_MODO === "real" && base.ENTORNO !== "produccion",
+  };
+}

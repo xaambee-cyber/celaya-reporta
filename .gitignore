@@ -1,0 +1,26 @@
+# Herramientas descargadas (Java, SDK de Android, Gradle): no van al repositorio
+.herramientas/
+
+# Servidor puente
+puente/node_modules/
+puente/dist/
+puente/datos/pg/
+puente/datos/evidencias/
+puente/datos/secretos-dev.json
+puente/.env
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Sistema
+.DS_Store
+Thumbs.db

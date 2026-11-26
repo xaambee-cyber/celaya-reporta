@@ -1,0 +1,13 @@
+
+
+IA: simulado · 48 casos · 2026-11-26T21:33:19.030Z
+Acierto por incidencia: 97.9%
+Acierto por área:       97.9%
+Latencia p50 / p95:     261 ms / 265 ms
+Costo por 1,000:        US$0.000
+
+Confusiones:
+  1 × emergencia → basura_via_publica
+
+Fallos:
+  t042: esperado emergencia, dijo basura_via_publica (pregunta, 0.3)  «huele muchísimo a gas en la calle»

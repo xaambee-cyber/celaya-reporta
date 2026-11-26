@@ -1,0 +1,281 @@
+openapi: 3.1.0
+info:
+  title: Celaya Reporta · Puente
+  version: 0.1.0
+  description: |
+    Contrato único entre las apps (Android, iOS) y el puente. El puente habla con el
+    SIAC del municipio (SOAP) y con la IA; las apps nunca hablan con ellos directo.
+
+    **Autenticación.** Sin cuentas ni contraseñas. Cada teléfono tiene una llave EC P-256
+    en su chip de seguridad. Todas las solicitudes llevan:
+      - `X-Fecha`: hora ISO 8601 (se acepta ±5 min).
+      - `X-Firma`: firma ECDSA-SHA256 (DER, base64) del texto canónico
+        `MÉTODO\nRUTA_CON_QUERY\nX-Fecha\nSHA256_HEX(CUERPO)`.
+      - `Authorization: Bearer <token>` (15 min), salvo en `POST /v1/dispositivos`.
+    Una firma no se puede reutilizar (anti-repetición).
+
+    **Errores.** Siempre `{ "error": { "codigo", "mensaje" } }`; `mensaje` está escrito
+    para mostrarse al vecino tal cual.
+servers:
+  - url: https://reporta.ejemplo.mx
+    description: Producción (cambiar por el dominio del municipio)
+  - url: http://127.0.0.1:8080
+    description: Desarrollo (adb reverse tcp:8080 tcp:8080)
+
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  parameters:
+    Fecha: { name: X-Fecha, in: header, required: true, schema: { type: string, format: date-time } }
+    Firma: { name: X-Firma, in: header, required: true, schema: { type: string } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [codigo, mensaje]
+          properties:
+            codigo: { type: string, examples: [sesion_vencida, firma_invalida, foto_vieja, fuera_de_celaya, demasiadas, colonia_invalida] }
+            mensaje: { type: string }
+    Incidencia:
+      type: object
+      required: [id, nombre, grupo, canal]
+      properties:
+        id: { type: string, examples: [lampara_apagada] }
+        nombre: { type: string }
+        grupo: { type: string }
+        canal: { type: string, enum: [siac, jumapa, cfe, emergencia] }
+        areaClave: { type: [integer, "null"] }
+        area: { type: [string, "null"] }
+        servicioClave: { type: [integer, "null"], description: Clave del catálogo del SIAC }
+        servicio: { type: [string, "null"] }
+        plazoDias: { type: [integer, "null"] }
+        porConfirmar: { type: boolean }
+        disponible: { type: boolean, description: false si el SIAC aún no tiene servicio para esta incidencia (ej. baches en pruebas) }
+    Colonia:
+      type: object
+      properties: { clave: { type: integer }, nombre: { type: string }, puntaje: { type: number } }
+    Propuesta:
+      type: object
+      required: [borradorId, tipo, mensaje, ubicacion, ia]
+      properties:
+        borradorId: { type: string }
+        tipo: { type: string, enum: [propuesta, pregunta, foto_ilegible, foto_dudosa, externo, no_incidencia] }
+        mensaje: { type: string, description: Texto para el vecino }
+        incidencia: { oneOf: [{ $ref: "#/components/schemas/Incidencia" }, { type: "null" }] }
+        alternativas: { type: array, items: { $ref: "#/components/schemas/Incidencia" }, maxItems: 3 }
+        confianza: { type: number, minimum: 0, maximum: 1 }
+        urgencia: { type: string, enum: [baja, media, alta] }
+        prioridad: { type: string, enum: [baja, media, alta] }
+        riesgos: { type: array, items: { type: string } }
+        motivo: { type: string }
+        resumenCuadrilla: { type: string }
+        guia: { type: [string, "null"], enum: [jumapa, cfe, "911", null] }
+        alertaEmergencia: { type: boolean }
+        requiereConfirmacion: { type: boolean }
+        fotoAdjunta: { type: boolean, description: false si la foto fue ilegible o dudosa (no se adjunta) }
+        ubicacion:
+          type: object
+          properties:
+            lat: { type: number }
+            lng: { type: number }
+            precisionM: { type: [number, "null"] }
+            calle: { type: [string, "null"] }
+            numero: { type: string }
+            entre1: { type: [string, "null"] }
+            entre2: { type: [string, "null"] }
+            colonias: { type: array, items: { $ref: "#/components/schemas/Colonia" } }
+            mapsUrl: { type: string, format: uri }
+        cercanos:
+          type: array
+          items:
+            type: object
+            properties: { reporteId: { type: string }, folio: { type: [string, "null"] }, distanciaM: { type: integer }, estatus: { type: [integer, "null"] }, incidencia: { type: string } }
+        ia:
+          type: object
+          properties: { proveedor: { type: string }, modelo: { type: string }, latenciaMs: { type: integer }, degradada: { type: boolean }, simulada: { type: boolean } }
+    Reporte:
+      type: object
+      required: [id, estado, estatusTexto, ubicacion]
+      properties:
+        id: { type: string }
+        folio: { type: [string, "null"], description: Column1 devuelto por RegistraReporteSIAC }
+        estado: { type: string, enum: [enviando, enviado, verificando, fallido, esperando_clave] }
+        estatus: { type: [integer, "null"], enum: [1, 2, 3, 4, null], description: "1 NUEVO · 2 EN PROCESO · 3 TERMINADO · 4 NO PROCEDE" }
+        estatusTexto: { type: string }
+        observaciones: { type: [string, "null"] }
+        incidencia: { $ref: "#/components/schemas/Incidencia" }
+        prioridad: { type: string }
+        plazoDias: { type: [integer, "null"] }
+        venceEstimado: { type: [string, "null"], format: date-time }
+        vencido: { type: boolean }
+        ubicacion:
+          type: object
+          properties:
+            lat: { type: number }
+            lng: { type: number }
+            calle: { type: [string, "null"] }
+            numero: { type: [string, "null"] }
+            entre1: { type: [string, "null"] }
+            entre2: { type: [string, "null"] }
+            coloniaClave: { type: [integer, "null"] }
+            colonia: { type: [string, "null"] }
+            mapsUrl: { type: string }
+        descripcion: { type: [string, "null"] }
+        confianzaIa: { type: [number, "null"] }
+        soyDueno: { type: boolean }
+        vecinosSumados: { type: integer }
+        fotoUrl: { type: [string, "null"] }
+        paginaPublica: { type: string }
+        encuestaRespondida: { type: boolean }
+        creado: { type: string, format: date-time }
+        actualizado: { type: string, format: date-time }
+        eventos:
+          type: array
+          items:
+            type: object
+            properties: { origen: { type: string, enum: [app, siac] }, estatus: { type: [integer, "null"] }, texto: { type: string }, observaciones: { type: [string, "null"] }, fecha: { type: string } }
+
+security:
+  - token: []
+
+paths:
+  /v1/dispositivos:
+    post:
+      summary: Registrar el teléfono (o renovar el token)
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [llavePublica, plataforma]
+              properties:
+                llavePublica: { type: string, description: SPKI DER en base64 (P-256) }
+                plataforma: { type: string, enum: [android, ios] }
+                modelo: { type: string }
+                versionApp: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { type: object, properties: { dispositivoId: { type: string }, token: { type: string }, expira: { type: string, format: date-time } } }
+  /v1/dispositivos/yo:
+    delete:
+      summary: Borrar mis datos (rompe el vínculo teléfono ↔ reportes y borra fotos)
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { description: Borrado } }
+  /v1/clasificar:
+    post:
+      summary: Foto y/o texto + GPS → propuesta. No registra nada en el SIAC.
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng, enElLugar]
+              properties:
+                foto: { type: string, description: JPEG en base64 (máx. 1.5 MB), ya difuminado en el teléfono }
+                texto: { type: string, maxLength: 1200 }
+                lat: { type: number }
+                lng: { type: number }
+                precisionM: { type: number }
+                enElLugar: { type: boolean }
+                capturadaEn: { type: string, format: date-time, description: Obligatoria con foto; máx. 15 min (24 h si diferida) }
+                diferida: { type: boolean, description: La foto se guardó sin señal }
+      responses:
+        "200": { content: { application/json: { schema: { $ref: "#/components/schemas/Propuesta" } } } }
+        "422": { content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /v1/reportes:
+    get:
+      summary: Mis reportes y los que sigo
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses:
+        "200": { content: { application/json: { schema: { type: object, properties: { reportes: { type: array, items: { $ref: "#/components/schemas/Reporte" } } } } } } }
+    post:
+      summary: Enviar al SIAC (idempotente por `idempotencia`)
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idempotencia, incidenciaId, coloniaClave, calle, lat, lng, enElLugar]
+              properties:
+                idempotencia: { type: string, description: UUID generado por la app; reintentar con el mismo no duplica }
+                borradorId: { type: string }
+                incidenciaId: { type: string }
+                coloniaClave: { type: integer }
+                calle: { type: string }
+                numero: { type: string }
+                entre1: { type: string }
+                entre2: { type: string }
+                descripcion: { type: string }
+                lat: { type: number }
+                lng: { type: number }
+                precisionM: { type: number }
+                enElLugar: { type: boolean }
+                contacto:
+                  type: object
+                  description: Opcional. Viaja cifrado en la cola y se borra al obtener folio.
+                  properties: { nombre: { type: string }, domicilio: { type: string }, telefono: { type: string }, correo: { type: string } }
+      responses:
+        "200": { content: { application/json: { schema: { $ref: "#/components/schemas/Reporte" } } } }
+  /v1/reportes/{id}:
+    get:
+      summary: Detalle con línea de tiempo (consulta el SIAC si toca)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { content: { application/json: { schema: { $ref: "#/components/schemas/Reporte" } } } } }
+  /v1/reportes/{id}/seguir:
+    post:
+      summary: Sumarse a un reporte existente (un bache, un reporte)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { content: { application/json: { schema: { $ref: "#/components/schemas/Reporte" } } } } }
+  /v1/reportes/{id}/encuesta:
+    post:
+      summary: Las 3 preguntas de satisfacción del portal del SIAC
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rapidez, calidad, atencion]
+              properties:
+                rapidez: { type: string, enum: [Rapido, Lento] }
+                calidad: { type: string, enum: [Excelente, Satisfactoria, Regular, Puede ser mejor, Inadecuada] }
+                atencion: { type: string, enum: [Excelente, Satisfactoria, Regular, Puede mejorar, Inadecuado] }
+      responses: { "200": { description: Gracias } }
+  /v1/cercanos:
+    get:
+      summary: Reportes abiertos a menos de 400 m
+      parameters: [{ name: lat, in: query, required: true, schema: { type: number } }, { name: lng, in: query, required: true, schema: { type: number } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { description: "{ cercanos: [...] }" } }
+  /v1/catalogos:
+    get:
+      summary: Incidencias y colonias (para editar la tarjeta sin internet)
+      parameters: [{ $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { description: "{ version, incidencias: Incidencia[], colonias: {clave, nombre}[] }" } }
+  /v1/geo/ubicar:
+    get:
+      summary: Punto → calle, entre calles y colonias probables
+      parameters: [{ name: lat, in: query, required: true, schema: { type: number } }, { name: lng, in: query, required: true, schema: { type: number } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { description: "{ lat, lng, calle, numero, entre1, entre2, colonias, distanciaCalleM, mapsUrl }" } }
+  /v1/geo/buscar:
+    get:
+      summary: Buscar calle o colonia por nombre (modo "ya no estoy ahí")
+      parameters: [{ name: q, in: query, required: true, schema: { type: string } }, { $ref: "#/components/parameters/Fecha" }, { $ref: "#/components/parameters/Firma" }]
+      responses: { "200": { description: "{ resultados: [{ nombre, tipo, lat, lng }] }" } }
+  /e/{token}:
+    get:
+      summary: Página pública que abre la cuadrilla desde la liga del SIAC (foto + mapa, sin datos personales)
+      security: []
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: HTML } }
+  /privacidad:
+    get: { summary: Aviso de privacidad simplificado, security: [], responses: { "200": { description: HTML } } }
+  /salud:
+    get: { summary: Estado del servicio, security: [], responses: { "200": { description: JSON } } }

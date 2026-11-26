@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://siacApp.gob/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://siacApp.gob/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://siacApp.gob/">
+      <s:element name="ConsultaCatalogosSIAC">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="nombreCatalogo" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="calveArea" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultaCatalogosSIACResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ConsultaCatalogosSIACResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RegistraReporteSIAC">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="claveServicio" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="claveColonia" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="calle" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="numero" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="entrecalle1" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="entrecalle2" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="peticion" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="nombreSolicitante" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="domicilioSolicitante" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="telefono" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="mail" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RegistraReporteSIACResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RegistraReporteSIACResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultaEstatusReporteSIAC">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Column1" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultaEstatusReporteSIACResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ConsultaEstatusReporteSIACResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="ConsultaCatalogosSIACSoapIn">
+    <wsdl:part name="parameters" element="tns:ConsultaCatalogosSIAC" />
+  </wsdl:message>
+  <wsdl:message name="ConsultaCatalogosSIACSoapOut">
+    <wsdl:part name="parameters" element="tns:ConsultaCatalogosSIACResponse" />
+  </wsdl:message>
+  <wsdl:message name="RegistraReporteSIACSoapIn">
+    <wsdl:part name="parameters" element="tns:RegistraReporteSIAC" />
+  </wsdl:message>
+  <wsdl:message name="RegistraReporteSIACSoapOut">
+    <wsdl:part name="parameters" element="tns:RegistraReporteSIACResponse" />
+  </wsdl:message>
+  <wsdl:message name="ConsultaEstatusReporteSIACSoapIn">
+    <wsdl:part name="parameters" element="tns:ConsultaEstatusReporteSIAC" />
+  </wsdl:message>
+  <wsdl:message name="ConsultaEstatusReporteSIACSoapOut">
+    <wsdl:part name="parameters" element="tns:ConsultaEstatusReporteSIACResponse" />
+  </wsdl:message>
+  <wsdl:portType name="WebServiceSoap">
+    <wsdl:operation name="ConsultaCatalogosSIAC">
+      <wsdl:input message="tns:ConsultaCatalogosSIACSoapIn" />
+      <wsdl:output message="tns:ConsultaCatalogosSIACSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="RegistraReporteSIAC">
+      <wsdl:input message="tns:RegistraReporteSIACSoapIn" />
+      <wsdl:output message="tns:RegistraReporteSIACSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaEstatusReporteSIAC">
+      <wsdl:input message="tns:ConsultaEstatusReporteSIACSoapIn" />
+      <wsdl:output message="tns:ConsultaEstatusReporteSIACSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="WebServiceSoap" type="tns:WebServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ConsultaCatalogosSIAC">
+      <soap:operation soapAction="http://siacApp.gob/ConsultaCatalogosSIAC" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegistraReporteSIAC">
+      <soap:operation soapAction="http://siacApp.gob/RegistraReporteSIAC" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaEstatusReporteSIAC">
+      <soap:operation soapAction="http://siacApp.gob/ConsultaEstatusReporteSIAC" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="WebServiceSoap12" type="tns:WebServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ConsultaCatalogosSIAC">
+      <soap12:operation soapAction="http://siacApp.gob/ConsultaCatalogosSIAC" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegistraReporteSIAC">
+      <soap12:operation soapAction="http://siacApp.gob/RegistraReporteSIAC" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaEstatusReporteSIAC">
+      <soap12:operation soapAction="http://siacApp.gob/ConsultaEstatusReporteSIAC" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="WebService">
+    <wsdl:port name="WebServiceSoap" binding="tns:WebServiceSoap">
+      <soap:address location="http://td.celaya.biz:9095/WebService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="WebServiceSoap12" binding="tns:WebServiceSoap12">
+      <soap12:address location="http://td.celaya.biz:9095/WebService.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
