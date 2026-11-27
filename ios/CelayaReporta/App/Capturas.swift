@@ -127,9 +127,10 @@ enum Capturas {
             UIColor(white: 80 / 255, alpha: 1).setFill()
             ctx.fill(CGRect(x: 0, y: 520, width: 800, height: 80))
         }
-        guard var f = try? ProcesadorFoto.procesarAhora(img) else { return nil }
-        if !oscura { f = FotoProcesada(jpeg: f.jpeg, vista: f.vista, rostros: 0, placas: 0, calidad: .buena) }
-        return f
+        // Sin Vision a propósito: en el simulador cargar sus modelos tarda y la captura salía en blanco.
+        guard let cg = img.cgImage else { return nil }
+        let calidad = oscura ? ProcesadorFoto.evaluarCalidad(cg) : .buena
+        return FotoProcesada(jpeg: ProcesadorFoto.comprimir(cg), vista: img, rostros: 0, placas: 0, calidad: calidad)
     }
 
     static func reporteEjemplo(_ estatus: Int, haceHoras: Double = 30) -> Reporte {

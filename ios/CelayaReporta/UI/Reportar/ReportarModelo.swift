@@ -244,7 +244,7 @@ final class ReportarModelo {
     /// Al mover el pin, se vuelven a calcular calle, entre calles y colonia (si no las editó a mano).
     func moverPin(_ lat: Double, _ lng: Double) {
         let actual = borrador.punto
-        if let actual, abs(actual.lat - lat) < 1e-6, abs(actual.lng - lng) < 1e-6 { return }
+        if let actual, abs(actual.lat - lat) < 1e-5, abs(actual.lng - lng) < 1e-5 { return }
         borrador.punto = Punto(lat: lat, lng: lng, precisionM: nil)
         if actual != nil { borrador.enElLugar = false }
         reubicar?.cancel()
