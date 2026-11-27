@@ -125,6 +125,39 @@ describe("adaptador de Gemini", () => {
     expect(JSON.stringify(partes[0])).toContain("image/jpeg");
   });
 
+  it("familia 3: pensamiento mínimo, sin bajar la temperatura y cobra el pensamiento", async () => {
+    const cuerpos: Record<string, { generationConfig: Record<string, unknown> }> = {};
+    const f = (async (u: string, init: RequestInit) => {
+      cuerpos[u.includes("flash-lite") ? "lite" : "flash"] = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(base) }] } }],
+        usageMetadata: { promptTokenCount: 3000, candidatesTokenCount: 200, thoughtsTokenCount: 100 },
+      }));
+    }) as unknown as typeof fetch;
+    const lite = await new ProveedorGemini("k", "gemini-3.5-flash-lite", null, 5000, f).clasificar({ texto: "x", horaLocal: "x", enElLugar: true });
+    await new ProveedorGemini("k", "gemini-3.8-flash", null, 5000, f).clasificar({ texto: "x", horaLocal: "x", enElLugar: true });
+    expect(cuerpos.lite!.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+    expect(cuerpos.flash!.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
+    expect(cuerpos.lite!.generationConfig.temperature).toBeUndefined();
+    expect(lite.tokensSalida).toBe(300);
+    expect(lite.costoUsd).toBeCloseTo((3000 * 0.3 + 300 * 2.5) / 1_000_000, 8);
+  });
+
+  it("si el modelo rechaza el ajuste de pensamiento, repite una vez sin él y lo recuerda", async () => {
+    const enviados: unknown[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      const c = JSON.parse(String(init.body)) as { generationConfig: { thinkingConfig?: unknown } };
+      enviados.push(c.generationConfig.thinkingConfig);
+      if (c.generationConfig.thinkingConfig) return new Response('{"error":{"message":"thinking_level is not supported"}}', { status: 400 });
+      return respuesta(base)();
+    }) as unknown as typeof fetch;
+    const g = new ProveedorGemini("k", "gemini-9-flash", null, 5000, f);
+    const r = await g.clasificar({ texto: "x", horaLocal: "x", enElLugar: true });
+    expect(r.salida.incidencia).toBe("lampara_apagada");
+    await g.clasificar({ texto: "x", horaLocal: "x", enElLugar: true });
+    expect(enviados).toEqual([{ thinkingLevel: "low" }, undefined, undefined]);
+  });
+
   it("escala al modelo mayor solo si dudó, y se queda con el más seguro", async () => {
     const usados: string[] = [];
     const f = (async (u: string) => {

@@ -27,7 +27,7 @@ const casos = readFileSync(join(dir, "casos.jsonl"), "utf8")
 const modo = process.env.IA_MODO ?? "simulado";
 const proveedor =
   modo === "gemini" && process.env.GEMINI_API_KEY
-    ? new ProveedorGemini(process.env.GEMINI_API_KEY, process.env.GEMINI_MODELO ?? "gemini-2.5-flash-lite", process.env.GEMINI_MODELO_ESCALA || null, 15_000)
+    ? new ProveedorGemini(process.env.GEMINI_API_KEY, process.env.GEMINI_MODELO ?? "gemini-3.5-flash-lite", process.env.GEMINI_MODELO_ESCALA || null, 15_000)
     : new ProveedorSimulado();
 const ia = new Clasificador(proveedor);
 

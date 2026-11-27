@@ -26,9 +26,10 @@ const esquema = z.object({
 
   IA_MODO: z.enum(["simulado", "gemini"]).default("simulado"),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODELO: z.string().default("gemini-2.5-flash-lite"),
+  /** 2.5 ya no se da a proyectos nuevos y 2.5 Flash se apaga el 1-dic-2026. */
+  GEMINI_MODELO: z.string().default("gemini-3.5-flash-lite"),
   /** Modelo mayor para los casos dudosos. Vacío = no escalar. */
-  GEMINI_MODELO_ESCALA: z.string().default("gemini-2.5-flash"),
+  GEMINI_MODELO_ESCALA: z.string().default("gemini-3.8-flash"),
   IA_TIMEOUT_MS: z.coerce.number().int().default(8_000),
 
   SECRETO_TOKENS: z.string().optional(),

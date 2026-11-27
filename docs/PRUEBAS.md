@@ -75,16 +75,28 @@ SIAC_URL=http://td.celaya.biz:9095/WebService.asmx
 
 ## 5. Activar la IA real (Gemini)
 
-1. Entra a <https://aistudio.google.com> con una cuenta de Google y crea una **API key**.
-2. **Activa la facturación** en ese proyecto (nivel de pago). En el nivel gratuito Google usa el
-   contenido para mejorar sus productos, y aquí viajan fotos de la calle. El costo esperado es de
-   ~US$0.001 por reporte (~US$1 al mes con el volumen de Celaya). Pon un límite de gasto en Google Cloud.
-3. En `puente/.env`:
-   ```
-   IA_MODO=gemini
-   GEMINI_API_KEY=tu-llave
-   ```
-4. Reinicia `npm run dev` y corre `npm run medir` para ver la precisión real.
+Modelos: **gemini-3.5-flash-lite** (todos los reportes) y **gemini-3.8-flash** (solo los dudosos).
+La familia 2.5 ya no se da a proyectos nuevos y 2.5 Flash se apaga el 1-dic-2026.
+
+1. Entra a <https://aistudio.google.com/apikey> con tu cuenta de Google.
+2. **Create API key** → **Create new project** (nombre: `celaya-reporta`). Copia la llave.
+3. Pégala en `puente/.env`, después de `GEMINI_API_KEY=` (el archivo ya está listo, con `IA_MODO=gemini`).
+   La llave nunca va en un chat, en una foto ni en git (`.env` está ignorado).
+4. Reinicia el servidor (Ctrl+C y `npm run dev`). Debe decir `IA: gemini (gemini-3.5-flash-lite)`.
+5. `npm run medir`: acierto, latencia y costo por cada 1,000 reportes.
+
+**Nivel gratis o de pago.** Sin tarjeta ya funciona, con límites por minuto y por día, pero Google usa
+lo que mandas para mejorar sus productos. Sirve para probar. Para la demo con fotos de vecinos:
+en la lista de llaves, columna *Billing Tier* → **Set up billing**. Luego, en **Spend**, pon un
+tope mensual (US$5 sobra). Precio: US$0.30 por millón de tokens de entrada y US$2.50 de salida;
+un reporte con foto cuesta ~US$0.002 (≈ US$2 por cada 1,000).
+
+Si algo falla, el servidor no se cae: usa el clasificador de palabras, marca el reporte como degradado
+y escribe en la consola `LA IA ESTÁ FALLANDO` con la causa.
+- `Falta: GEMINI_API_KEY` → la llave no quedó guardada en `.env`.
+- `HTTP 400 API key not valid` / `403` → llave mal copiada o de otro proyecto.
+- `HTTP 429` → se acabó el cupo gratis del minuto o del día; espera o activa facturación.
+- `HTTP 404 model not found` → ese modelo no está en tu cuenta; cambia `GEMINI_MODELO`.
 
 ## 6. Preguntas pendientes para los organizadores
 - ¿Qué `claveServicio` usar para **baches**? (el área 157 no tiene servicios en pruebas). Mientras, se
