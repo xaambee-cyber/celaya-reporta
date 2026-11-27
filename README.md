@@ -8,7 +8,7 @@ celaya-reporta/
 ├── contrato/openapi.yaml   ← contrato único entre apps y servidor
 ├── puente/                 ← servidor (Node + TypeScript): SIAC, IA, base de datos, seguridad
 ├── android/                ← app Android (Kotlin + Jetpack Compose)
-├── ios/                    ← app iOS (Swift + SwiftUI) · siguiente etapa
+├── ios/                    ← app iOS (Swift + SwiftUI): se compila en GitHub Actions (docs/IOS.md)
 ├── docs/                   ← propuesta, guía de pruebas, capturas
 ├── investigacion/siac/     ← catálogos reales del SIAC descargados el 25-nov-2026
 └── docker-compose.yml      ← servidor + PostgreSQL en un comando
@@ -47,7 +47,10 @@ Sin servidor también funciona: en la app, Ajustes → Pruebas → **Modo demost
 - **Servidor puente**: completo. 48 pruebas automáticas. SIAC e IA simulados o reales por configuración.
 - **App Android**: completa (Kotlin + Compose). 33 pruebas (lógica, cliente firmado y 23 capturas de pantalla
   en `docs/capturas/`). APK de pruebas en `docs/apk/` (no se sube a git).
-- **App iOS**: siguiente etapa (xtool + Codemagic, sin Mac).
+- **App iOS** (27-nov-2026): completa en SwiftUI con el estilo de vidrio de iOS (Liquid Glass en iOS 26).
+  Mismas pantallas, misma API firmada y mismo modo demostración que Android. Se compila, se prueba y se
+  fotografía pantalla por pantalla en una Mac de GitHub Actions; el `.ipa` se instala con Sideloadly.
+  Ver [docs/IOS.md](docs/IOS.md).
 - Pendiente de los organizadores: clave de baches, servicios de animal muerto y basura, largo de `peticion`.
 
 ## Fuentes de datos
