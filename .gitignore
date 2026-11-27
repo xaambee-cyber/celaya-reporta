@@ -24,3 +24,11 @@ android/captures/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# iOS (el proyecto de Xcode lo genera XcodeGen en la Mac)
+ios/*.xcodeproj/
+ios/build/
+ios/build-dispositivo/
+ios/Payload/
+*.ipa
+capturas-ios/

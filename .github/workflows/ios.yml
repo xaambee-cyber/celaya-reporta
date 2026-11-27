@@ -1,0 +1,97 @@
+# App de iPhone: se compila en una Mac de GitHub (en Windows no se puede).
+# Corre las pruebas, toma una captura de cada pantalla en el simulador y arma un .ipa sin
+# firmar que se instala en el iPhone con Sideloadly (ver docs/IOS.md).
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode más reciente
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          echo "Usando $X"
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Generar el proyecto (XcodeGen)
+        run: |
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+
+      - name: Elegir simulador
+        id: sim
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          cands = []
+          for runtime, devs in d.items():
+              if "iOS" not in runtime: continue
+              ver = tuple(int(x) for x in runtime.split("iOS-")[-1].split("-"))
+              for x in devs:
+                  if x["name"].startswith("iPhone") and "Pro" in x["name"] and "Max" not in x["name"]:
+                      cands.append((ver, x["name"], x["udid"]))
+          cands.sort()
+          print(cands[-1][2])
+          ')
+          echo "id=$SIM" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices available | grep "$SIM"
+
+      - name: Compilar y probar
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild test -project CelayaReporta.xcodeproj -scheme CelayaReporta \
+            -destination "id=${{ steps.sim.outputs.id }}" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../compilacion.log | grep -E "error:|warning: .*(deprecated)|Test Case .*(passed|failed)|\*\* (TEST|BUILD)" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" ../compilacion.log
+
+      - name: Capturas del simulador
+        if: success() || failure()
+        run: |
+          APP=$(ls -d ios/build/Build/Products/Debug-iphonesimulator/CelayaReporta.app 2>/dev/null || true)
+          if [ -n "$APP" ]; then bash ios/scripts/capturas.sh "${{ steps.sim.outputs.id }}" "$APP" capturas-ios; fi
+
+      - name: Armar .ipa sin firmar (para Sideloadly)
+        if: success()
+        run: |
+          cd ios
+          xcodebuild build -project CelayaReporta.xcodeproj -scheme CelayaReporta -configuration Release \
+            -sdk iphoneos -derivedDataPath build-dispositivo CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+          mkdir -p Payload
+          cp -R build-dispositivo/Build/Products/Release-iphoneos/CelayaReporta.app Payload/
+          zip -qry ../CelayaReporta.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: capturas-ios
+          path: capturas-ios
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: CelayaReporta-ipa
+          path: CelayaReporta.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: compilacion-log
+          path: compilacion.log
+          if-no-files-found: ignore
