@@ -11,11 +11,6 @@ func mezclar(_ a: Color, _ b: Color, _ t: Double) -> Color {
     return Color(red: r1 + (r2 - r1) * t, green: g1 + (g2 - g1) * t, blue: b1 + (b2 - b1) * t, opacity: a1 + (a2 - a1) * t)
 }
 
-private struct CentrosLinea: PreferenceKey {
-    static var defaultValue: [Int: CGFloat] = [:]
-    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) { value.merge(nextValue()) { $1 } }
-}
-
 private struct PasoLinea {
     let titulo: String
     let estatus: Int
@@ -37,35 +32,34 @@ struct LineaTiempo: View {
         let actual = estatus ?? 0
         let indiceActual = max(0, pasos.lastIndex { actual >= $0.estatus || (estatus == 4 && $0.estatus == 4) } ?? 0)
         let terminado = estatus == 3 || estatus == 4
+        // Se leen aquí (no dentro del Canvas) para que SwiftUI redibuje cuando lleguen.
+        let ys: [CGFloat]? = pasos.indices.allSatisfy { centros[$0] != nil } ? pasos.indices.map { centros[$0]! } : nil
         Progreso(0.45 + 0.65 * Double(indiceActual), retraso: 0.3) { e in
             Ciclo(2.2) { pulso in
                 let prog = e * Double(indiceActual)
                 ZStack(alignment: .topLeading) {
-                    riel(pasos: pasos, prog: prog, indiceActual: indiceActual, terminado: terminado, pulso: pulso)
+                    if let ys { riel(pasos: pasos, ys: ys, prog: prog, indiceActual: indiceActual, terminado: terminado, pulso: pulso) }
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(pasos.enumerated()), id: \.offset) { i, paso in
                             fila(i, paso, prog: prog, hecho: i <= indiceActual, esActual: i == indiceActual && !terminado, ultimo: i == pasos.count - 1)
-                                .background(GeometryReader { g in
-                                    Color.clear.preference(key: CentrosLinea.self, value: [i: g.frame(in: .named("linea")).minY + 16])
-                                })
+                                .onGeometryChange(for: CGFloat.self) { g in g.frame(in: .named("linea")).minY } action: { y in
+                                    centros[i] = y + 16
+                                }
                         }
                     }
                 }
             }
         }
-        .coordinateSpace(name: "linea")
-        .onPreferenceChange(CentrosLinea.self) { centros = $0 }
+        .coordinateSpace(.named("linea"))
     }
 
-    private func riel(pasos: [PasoLinea], prog: Double, indiceActual: Int, terminado: Bool, pulso: Double) -> some View {
+    private func riel(pasos: [PasoLinea], ys: [CGFloat], prog: Double, indiceActual: Int, terminado: Bool, pulso: Double) -> some View {
         let colores = pasos.map { colorPaso($0.estatus) }
         let pista = tema.contornoSuave
         let vacio = tema.contorno
         let superficie = tema.superficie
         return Canvas { ctx, size in
-            guard centros.count >= pasos.count else { return }
             let x: CGFloat = 22
-            let ys = pasos.indices.map { centros[$0] ?? 0 }
             func yEn(_ p: Double) -> CGFloat {
                 let i0 = min(max(Int(p.rounded(.down)), 0), ys.count - 1)
                 let i1 = min(i0 + 1, ys.count - 1)

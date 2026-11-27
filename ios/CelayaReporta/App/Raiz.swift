@@ -53,7 +53,8 @@ struct Raiz: View {
             switch etapa {
             case .intro:
                 IntroLogo(reducirMovimiento: acc.reducirMovimiento) {
-                    guard c.captura != "01-intro" else { return }
+                    // El reloj de la intro puede llegar tarde: solo avanza si la intro sigue en pantalla.
+                    guard etapa == .intro, c.captura != "01-intro" else { return }
                     withAnimation(acc.reducirMovimiento ? nil : .easeOut(duration: 0.45)) {
                         etapa = ajustes.onboardingVisto ? .app : .bienvenida
                     }
@@ -180,6 +181,7 @@ struct Raiz: View {
 /// Decide qué pantalla del flujo de reporte se ve según la fase (igual que Android).
 struct FlujoReporte<Inicial: View>: View {
     @Bindable var vm: ReportarModelo
+    @Environment(Contenedor.self) private var c: Contenedor?
     let esTexto: Bool
     @Binding var ruta: [Ruta]
     @ViewBuilder var inicial: () -> Inicial
@@ -198,7 +200,7 @@ struct FlujoReporte<Inicial: View>: View {
             case .enviado(let r):
                 Enviado(r: r, alSeguimiento: { ruta = [.reporte(r.id)] }, alInicio: { ruta.removeAll() })
                     .toolbar(.hidden, for: .navigationBar)
-                    .task { await Avisos.pedirPermiso() }
+                    .task { if c?.captura == nil { await Avisos.pedirPermiso() } }
             case .guardadoSinSenal:
                 GuardadoSinSenal(alMisReportes: { ruta = [.reportes] }, alInicio: { ruta.removeAll() })
                     .toolbar(.hidden, for: .navigationBar)

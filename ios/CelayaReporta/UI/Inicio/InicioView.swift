@@ -127,13 +127,13 @@ private struct Heroe: View {
                 }
             }
             }
-            .frame(width: 150, height: 96)
-            .padding(.top, 8).padding(.trailing, 6)
+            .frame(width: 140, height: 88)
+            .padding(.top, 30).padding(.trailing, 6)
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(demo ? "CELAYA REPORTA · DEMOSTRACIÓN" : "CELAYA REPORTA").estilo(.labelMedium).foregroundStyle(Paleta.doradoSuave)
-                Spacer().frame(height: 70)
+                Spacer().frame(height: 84)
                 Text("¿Viste algo que hay que arreglar?").estilo(.displaySmall).foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text("Una foto basta. Nosotros lo mandamos al área correcta.").estilo(.bodyLarge).foregroundStyle(.white.opacity(0.86)).padding(.top, 8)
