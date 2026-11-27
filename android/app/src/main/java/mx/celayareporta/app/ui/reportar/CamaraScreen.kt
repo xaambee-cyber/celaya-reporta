@@ -252,7 +252,7 @@ fun FotoTomada(vm: ReportarViewModel, b: Borrador, alModoTexto: () -> Unit) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.VisibilityOff, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(listOfNotNull(f.rostros.takeIf { it > 0 }?.let { "$it rostro(s)" }, f.placas.takeIf { it > 0 }?.let { "$it placa(s)" }).joinToString(" y ") + " difuminados", style = MaterialTheme.typography.labelMedium)
+                        Text(etiquetaPrivacidad(f.rostros, f.placas), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
