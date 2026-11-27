@@ -93,12 +93,16 @@ class ReportarViewModel(private val c: Contenedor) : ViewModel() {
     private val _incidencias = MutableStateFlow(Incidencias.lista)
     val incidencias: StateFlow<List<IncidenciaDto>> = _incidencias
     private var gps: Job? = null
+    /** El GPS terminó sin ubicación (sin permiso, GPS apagado o sin señal): se ofrece marcar en el mapa. */
+    private val _ubicacionFallida = MutableStateFlow(false)
+    val ubicacionFallida: StateFlow<Boolean> = _ubicacionFallida
     private var reubicar: Job? = null
 
     /** Empieza un reporte nuevo. */
     fun nuevo() {
         _b.value = Borrador()
         _fase.value = Fase.Capturando
+        _ubicacionFallida.value = false
         viewModelScope.launch {
             val ct = c.contacto()
             _b.update { it.copy(contacto = ct, enviarContacto = !ct.vacio) }
@@ -118,9 +122,15 @@ class ReportarViewModel(private val c: Contenedor) : ViewModel() {
     /** Pide el GPS en cuanto se abre la cámara o el modo texto (corre en paralelo). */
     fun buscarUbicacion() {
         if (gps?.isActive == true) return
+        _ubicacionFallida.value = false
         gps = viewModelScope.launch {
             val p = c.ubicador.actual()
-            if (p != null && _b.value.enElLugar) _b.update { it.copy(punto = p) }
+            if (p != null) {
+                if (_b.value.enElLugar) _b.update { it.copy(punto = p) }
+            } else if (_b.value.punto == null) {
+                // Antes la pantalla se quedaba en "Buscando tu ubicación…" para siempre.
+                _ubicacionFallida.value = true
+            }
         }
     }
 

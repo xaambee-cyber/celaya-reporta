@@ -109,7 +109,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
     val externo = prop?.tipo == "externo" && b.incidencia == null
 
     Column(Modifier.fillMaxSize().fondoSuave().imePadding()) {
-        Encabezado("Revisa y envía", alVolver, subtitulo = prop?.ia?.let { if (it.simulada) "IA simulada (sin llave de Gemini)" else if (it.degradada) "IA de respaldo" else null })
+        Encabezado("Revisa y envía", alVolver, subtitulo = prop?.ia?.let { if (it.proveedor == "demo") "Modo demostración: sin servidor (IA de ejemplo)" else if (it.simulada) "IA simulada (el servidor no tiene llave de Gemini)" else if (it.degradada) "IA de respaldo" else null })
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // ── Emergencia
             if (prop?.alertaEmergencia == true) item {

@@ -34,6 +34,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import mx.celayareporta.app.ui.componentes.Aviso
+import mx.celayareporta.app.ui.componentes.TipoAviso
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -73,6 +76,7 @@ import mx.celayareporta.app.voz.rememberDictado
 fun ModoTextoScreen(vm: ReportarViewModel, repo: Repositorio, alVolver: () -> Unit) {
     val ctx = LocalContext.current
     val b by vm.borrador.collectAsState()
+    val sinGpsFallo by vm.ubicacionFallida.collectAsState()
     var q by remember { mutableStateOf("") }
     var resultados by remember { mutableStateOf<List<ResultadoBusqueda>>(emptyList()) }
     val alcance = rememberCoroutineScope()
@@ -136,14 +140,21 @@ fun ModoTextoScreen(vm: ReportarViewModel, repo: Repositorio, alVolver: () -> Un
                     })
                 }
             }
-            val p = b.punto ?: if (!b.enElLugar) CENTRO_CELAYA else null
+            val sinGps = b.enElLugar && b.punto == null && sinGpsFallo
+            val p = b.punto ?: if (!b.enElLugar || sinGps) CENTRO_CELAYA else null
             if (p != null) {
                 MapaPin(p.lat, p.lng, Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(22.dp)), interactivo = true) { la, ln -> vm.moverPin(la, ln) }
-                Text(
-                    if (b.enElLugar) "Usamos tu ubicación. Si no es exacta, mueve el mapa." else "Mueve el mapa hasta que el pin quede donde está el problema.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (sinGps) {
+                    Aviso("No encontramos tu ubicación (revisa el permiso y que el GPS esté prendido). Mueve el mapa hasta el lugar del problema.", TipoAviso.ALERTA) {
+                        TextButton(onClick = { vm.buscarUbicacion() }) { Text("Volver a buscar mi ubicación") }
+                    }
+                } else {
+                    Text(
+                        if (b.enElLugar) "Usamos tu ubicación. Si no es exacta, mueve el mapa." else "Mueve el mapa hasta que el pin quede donde está el problema.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 Text("Buscando tu ubicación…", style = MaterialTheme.typography.bodyMedium)
             }
@@ -153,11 +164,11 @@ fun ModoTextoScreen(vm: ReportarViewModel, repo: Repositorio, alVolver: () -> Un
             BotonPrincipal(
                 "Analizar y continuar",
                 alPulsar = {
-                    if (b.punto == null && !b.enElLugar) vm.ponerPunto(CENTRO_CELAYA.lat, CENTRO_CELAYA.lng)
+                    if (b.punto == null && (!b.enElLugar || sinGpsFallo)) vm.ponerPunto(CENTRO_CELAYA.lat, CENTRO_CELAYA.lng)
                     vm.analizar()
                 },
                 icono = Icons.Filled.AutoAwesome,
-                habilitado = b.texto.trim().length >= 4 && (b.punto != null || !b.enElLugar),
+                habilitado = b.texto.trim().length >= 4 && (b.punto != null || !b.enElLugar || sinGpsFallo),
             )
         }
     }

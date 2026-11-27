@@ -53,6 +53,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -152,7 +154,7 @@ private fun Visor(vm: ReportarViewModel, punto: Punto?, alVolver: () -> Unit, al
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = alVolver, modifier = Modifier.size(acc.toque)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver", tint = Color.White) }
             Spacer(Modifier.weight(1f))
-            ChipUbicacion(punto)
+            ChipUbicacion(punto, vm.ubicacionFallida.collectAsState().value)
             Spacer(Modifier.weight(1f))
             IconButton(
                 onClick = {
@@ -209,14 +211,14 @@ private fun Visor(vm: ReportarViewModel, punto: Punto?, alVolver: () -> Unit, al
 }
 
 @Composable
-private fun ChipUbicacion(p: Punto?) {
+private fun ChipUbicacion(p: Punto?, fallida: Boolean = false) {
     Surface(shape = RoundedCornerShape(99.dp), color = Color.Black.copy(alpha = 0.5f), contentColor = Color.White) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (p == null) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Color.White)
-            else Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp), tint = Paleta.Dorado)
+            if (p == null && !fallida) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Color.White)
+            else Icon(if (p == null) Icons.Filled.LocationOff else Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp), tint = Paleta.Dorado)
             Spacer(Modifier.width(6.dp))
             Text(
-                if (p == null) "Buscando ubicación…" else "Ubicación lista" + (p.precisionM?.let { " ±${it.toInt()} m" } ?: ""),
+                if (p == null) (if (fallida) "Sin ubicación" else "Buscando ubicación…") else "Ubicación lista" + (p.precisionM?.let { " ±${it.toInt()} m" } ?: ""),
                 style = MaterialTheme.typography.labelMedium,
             )
         }
@@ -271,7 +273,14 @@ fun FotoTomada(vm: ReportarViewModel, b: Borrador, alModoTexto: () -> Unit) {
                 minLines = 2,
             )
             BotonPrincipal("Analizar y continuar", alPulsar = vm::analizar, icono = Icons.Filled.AutoAwesome, habilitado = b.punto != null)
-            if (b.punto == null) Text("Esperando tu ubicación… Si tarda, puedes continuar sin foto y marcarla en el mapa.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val fallida by vm.ubicacionFallida.collectAsState()
+            if (b.punto == null && fallida) {
+                Aviso("No encontramos tu ubicación. Revisa el permiso y el GPS, o toca «¿Ya no estás en el lugar?» para marcarla en el mapa.", TipoAviso.ALERTA) {
+                    TextButton(onClick = { vm.buscarUbicacion() }) { Text("Volver a buscar mi ubicación") }
+                }
+            } else if (b.punto == null) {
+                Text("Esperando tu ubicación… Si tarda, puedes continuar sin foto y marcarla en el mapa.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             BotonSecundario("Tomar otra", alPulsar = vm::otraFoto, icono = Icons.Filled.Refresh)
         }
         Text("¿Ya no estás en el lugar?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable(onClick = alModoTexto).padding(vertical = 8.dp))

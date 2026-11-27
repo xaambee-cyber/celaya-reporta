@@ -110,7 +110,8 @@ struct RevisarView: View {
                 VStack(spacing: 0) {
                     Text("Revisa y envía").estilo(.titleMedium)
                     if let ia = prop?.ia, ia.simulada || ia.degradada {
-                        Text(ia.simulada ? "IA simulada (sin llave de Gemini)" : "IA de respaldo").estilo(.labelSmall).foregroundStyle(tema.sobreVariante)
+                        Text(ia.proveedor == "demo" ? "Modo demostración: sin servidor (IA de ejemplo)" : ia.simulada ? "IA simulada (el servidor no tiene llave de Gemini)" : "IA de respaldo")
+                            .estilo(.labelSmall).foregroundStyle(tema.sobreVariante)
                     }
                 }
             }

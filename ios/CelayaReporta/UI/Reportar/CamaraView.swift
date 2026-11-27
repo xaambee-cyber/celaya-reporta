@@ -141,7 +141,7 @@ private struct Visor: View {
                 HStack {
                     BotonCamara(icono: "chevron.left", descripcion: "Volver", accion: alVolver)
                     Spacer()
-                    ChipUbicacion(p: vm.borrador.punto)
+                    ChipUbicacion(p: vm.borrador.punto, fallida: vm.ubicacionFallida)
                     Spacer()
                     BotonCamara(icono: camara.flashAuto ? "bolt.badge.automatic.fill" : "bolt.slash.fill",
                                 descripcion: camara.flashAuto ? "Flash automático" : "Flash apagado") { camara.flashAuto.toggle() }
@@ -215,11 +215,12 @@ private struct BotonCamara: View {
 
 private struct ChipUbicacion: View {
     let p: Punto?
+    var fallida = false
     var body: some View {
         HStack(spacing: 6) {
-            if p == nil { ProgressView().tint(.white).scaleEffect(0.7) }
-            else { Image(systemName: "location.fill").font(.system(size: 13)).foregroundStyle(Paleta.dorado) }
-            Text(p == nil ? "Buscando ubicación…" : "Ubicación lista" + (p?.precisionM.map { " ±\(Int($0)) m" } ?? ""))
+            if p == nil && !fallida { ProgressView().tint(.white).scaleEffect(0.7) }
+            else { Image(systemName: fallida && p == nil ? "location.slash.fill" : "location.fill").font(.system(size: 13)).foregroundStyle(Paleta.dorado) }
+            Text(p == nil ? (fallida ? "Sin ubicación" : "Buscando ubicación…") : "Ubicación lista" + (p?.precisionM.map { " ±\(Int($0)) m" } ?? ""))
                 .estilo(.labelMedium).foregroundStyle(.white)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -275,7 +276,13 @@ struct FotoTomada: View {
                                    pista: "Ej. lleva así desde el lunes", lineas: 2...5, conDictado: true).entrada(1)
                         BotonPrincipal("Analizar y continuar", icono: "sparkles", habilitado: vm.borrador.punto != nil, destacado: true) { vm.analizar() }.entrada(2)
                         if vm.borrador.punto == nil {
-                            Text("Esperando tu ubicación… Si tarda, puedes continuar sin foto y marcarla en el mapa.").estilo(.bodySmall).foregroundStyle(tema.sobreVariante)
+                            if vm.ubicacionFallida {
+                                Aviso("No encontramos tu ubicación. Revisa el permiso de ubicación o toca «¿Ya no estás en el lugar?» para marcarla en el mapa.", tipo: .alerta) {
+                                    Button("Volver a buscar mi ubicación") { vm.buscarUbicacion() }.estilo(.labelLarge)
+                                }
+                            } else {
+                                Text("Esperando tu ubicación… Si tarda, puedes continuar sin foto y marcarla en el mapa.").estilo(.bodySmall).foregroundStyle(tema.sobreVariante)
+                            }
                         }
                         BotonSecundario("Tomar otra", icono: "arrow.counterclockwise") { vm.otraFoto() }.entrada(3)
                     }

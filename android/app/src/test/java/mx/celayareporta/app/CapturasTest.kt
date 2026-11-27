@@ -281,4 +281,18 @@ class CapturasTest {
     }
 
     @Test fun c27_guia_cfe() = pantalla("27-guia-cfe") { GuiaDetalle("cfe", {}) }
+
+    /** GPS que no responde (sin permiso o sin señal): debe salir el aviso con el mapa, no quedarse cargando. */
+    @Test fun c28_modo_texto_sin_gps() {
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        org.robolectric.Shadows.shadowOf(ctx).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        val sinGps = object : Ubicador(ctx) {
+            override suspend fun actual(timeoutMs: Long): mx.celayareporta.app.dominio.Punto? = null
+        }
+        val c = Contenedor(ctx, Preferencias(ctx), BaseLocal.enMemoria(ctx), null, RepositorioDemo(0), sinGps, null, null, null)
+        val vm = ReportarViewModel(c)
+        vm.ponerTexto("La lámpara de la esquina no prende")
+        vm.buscarUbicacion()
+        pantalla("28-modo-texto-sin-gps", esperar = { vm.ubicacionFallida.value }) { ModoTextoScreen(vm, RepositorioDemo(0)) {} }
+    }
 }

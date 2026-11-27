@@ -39,14 +39,21 @@ struct ModoTextoView: View {
                         }
                     }
                 }
-                let p = b.punto ?? (b.enElLugar ? nil : centroCelaya)
+                let sinGps = b.enElLugar && b.punto == nil && vm.ubicacionFallida
+                let p = b.punto ?? ((b.enElLugar && !sinGps) ? nil : centroCelaya)
                 if let p {
                     MapaPin(lat: p.lat, lng: p.lng, interactivo: true) { la, ln in vm.moverPin(la, ln) }
                         .frame(height: 260)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .entrada(2)
-                    Text(b.enElLugar ? "Usamos tu ubicación. Si no es exacta, mueve el mapa." : "Mueve el mapa hasta que el pin quede donde está el problema.")
-                        .estilo(.bodySmall).foregroundStyle(tema.sobreVariante)
+                    if sinGps {
+                        Aviso("No encontramos tu ubicación (revisa que la app tenga permiso de ubicación). Mueve el mapa hasta el lugar del problema.", tipo: .alerta) {
+                            Button("Volver a buscar mi ubicación") { vm.buscarUbicacion() }.estilo(.labelLarge)
+                        }
+                    } else {
+                        Text(b.enElLugar ? "Usamos tu ubicación. Si no es exacta, mueve el mapa." : "Mueve el mapa hasta que el pin quede donde está el problema.")
+                            .estilo(.bodySmall).foregroundStyle(tema.sobreVariante)
+                    }
                 } else {
                     HStack(spacing: 10) {
                         ProgressView()
@@ -60,8 +67,8 @@ struct ModoTextoView: View {
         .background(FondoSuave())
         .safeAreaInset(edge: .bottom) {
             BotonPrincipal("Analizar y continuar", icono: "sparkles",
-                           habilitado: b.texto.trimmingCharacters(in: .whitespaces).count >= 4 && (b.punto != nil || !b.enElLugar), destacado: true) {
-                if b.punto == nil && !b.enElLugar { vm.ponerPunto(centroCelaya.lat, centroCelaya.lng) }
+                           habilitado: b.texto.trimmingCharacters(in: .whitespaces).count >= 4 && (b.punto != nil || !b.enElLugar || vm.ubicacionFallida), destacado: true) {
+                if b.punto == nil && (!b.enElLugar || vm.ubicacionFallida) { vm.ponerPunto(centroCelaya.lat, centroCelaya.lng) }
                 vm.analizar()
             }
             .padding(.horizontal, 20).padding(.vertical, 12)

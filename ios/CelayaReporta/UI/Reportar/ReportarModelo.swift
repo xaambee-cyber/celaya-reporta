@@ -76,7 +76,10 @@ final class ReportarModelo {
     var fase: Fase = .capturando
     var colonias: [ColoniaSimple] = []
     var incidencias: [IncidenciaDto] = Incidencias.lista
-    @ObservationIgnored private var gps: Task<Void, Never>?
+    /// El GPS está buscando ahora mismo.
+    var buscandoUbicacion = false
+    /// El GPS terminó sin ubicación (sin permiso o sin señal): se ofrece marcar en el mapa.
+    var ubicacionFallida = false
     @ObservationIgnored private var reubicar: Task<Void, Never>?
 
     init(c: Contenedor) { self.c = c }
@@ -85,6 +88,7 @@ final class ReportarModelo {
     func nuevo() {
         borrador = Borrador()
         fase = .capturando
+        ubicacionFallida = false
         let ct = c.contacto()
         borrador.contacto = ct
         borrador.enviarContacto = !ct.vacio
@@ -101,10 +105,18 @@ final class ReportarModelo {
 
     /// Pide el GPS en cuanto se abre la cámara o el modo texto (corre en paralelo).
     func buscarUbicacion() {
-        if let gps, !gps.isCancelled, borrador.punto == nil { return }
-        gps = Task {
+        // Antes: si el primer intento fallaba, nunca se volvía a buscar y la pantalla se quedaba cargando.
+        guard !buscandoUbicacion else { return }
+        buscandoUbicacion = true
+        ubicacionFallida = false
+        Task {
             let p = await c.ubicador.actual()
-            if let p, borrador.enElLugar { borrador.punto = p }
+            buscandoUbicacion = false
+            if let p {
+                if borrador.enElLugar { borrador.punto = p }
+            } else if borrador.punto == nil {
+                ubicacionFallida = true
+            }
         }
     }
 
