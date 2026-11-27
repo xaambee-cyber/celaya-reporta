@@ -21,13 +21,16 @@ Los resultados quedan en la pestaña **Actions** del repositorio (artefactos `ca
 
 Con **Sideloadly** (Windows) y tu Apple ID gratuito:
 
-1. Instala **iTunes** (o "Dispositivos Apple") desde la Microsoft Store: trae los controladores del iPhone.
-2. Instala **Sideloadly** desde sideloadly.io.
-3. Conecta el iPhone por cable y toca **Confiar** en el teléfono.
-4. Arrastra `CelayaReporta.ipa` a Sideloadly, escribe tu Apple ID y presiona **Start**.
+1. Si tienes **iTunes o iCloud de la Microsoft Store**, desinstálalos (Configuración → Aplicaciones).
+   Sideloadly necesita las versiones **web** (instalador clásico); las de la Store no le sirven.
+2. Desde la página de descarga de Sideloadly (sideloadly.io) instala **Web iTunes 64-bit** y **Web iCloud**.
+   No hace falta iniciar sesión en ninguno: solo traen los controladores del iPhone.
+3. Instala **Sideloadly** (botón "I'm ready — Download Sideloadly").
+4. Conecta el iPhone por cable y toca **Confiar** en el teléfono.
+5. Arrastra `CelayaReporta.ipa` a Sideloadly, escribe tu Apple ID y presiona **Start**.
    La contraseña la escribes tú en Sideloadly; nunca la compartas.
-5. En el iPhone: **Ajustes → General → VPN y gestión de dispositivos** → confía en tu Apple ID.
-6. En iOS 16 o más nuevo, activa **Ajustes → Privacidad y seguridad → Modo de desarrollador** (pide reiniciar).
+6. En el iPhone: **Ajustes → General → VPN y gestión de dispositivos** → confía en tu Apple ID.
+7. En iOS 16 o más nuevo, activa **Ajustes → Privacidad y seguridad → Modo de desarrollador** (pide reiniciar).
 
 Límites de la cuenta gratuita de Apple: la app caduca a los **7 días** (se vuelve a instalar igual
 con Sideloadly) y máximo 3 apps instaladas así. Las notificaciones son locales (igual que en
