@@ -78,6 +78,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.suspendCancellableCoroutine
+import mx.celayareporta.app.ui.fondo.fondoSuave
 import mx.celayareporta.app.dominio.Punto
 import mx.celayareporta.app.ui.componentes.Aviso
 import mx.celayareporta.app.ui.componentes.BotonPrincipal
@@ -238,7 +239,7 @@ fun FotoTomada(vm: ReportarViewModel, b: Borrador, alModoTexto: () -> Unit) {
     val f = b.foto ?: return
     val dictado = rememberDictado { vm.ponerTexto((b.texto + " " + it).trim()) }
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp),
+        Modifier.fillMaxSize().fondoSuave().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("Tu foto", style = MaterialTheme.typography.headlineMedium)
@@ -279,7 +280,7 @@ fun FotoTomada(vm: ReportarViewModel, b: Borrador, alModoTexto: () -> Unit) {
 
 @Composable
 private fun SinPermisoCamara(alVolver: () -> Unit, alModoTexto: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().fondoSuave().padding(24.dp), verticalArrangement = Arrangement.Center) {
         Aviso("Para reportar con foto, la app necesita usar la cámara. También puedes reportar escribiendo o dictando.", TipoAviso.INFO, titulo = "Sin permiso de cámara")
         Spacer(Modifier.height(20.dp))
         BotonPrincipal("Reportar sin foto", alPulsar = alModoTexto, icono = Icons.Filled.Keyboard)

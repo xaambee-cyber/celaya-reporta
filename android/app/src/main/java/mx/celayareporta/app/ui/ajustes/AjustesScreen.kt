@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import mx.celayareporta.app.ui.fondo.fondoSuave
 import mx.celayareporta.app.BuildConfig
 import mx.celayareporta.app.datos.Ajustes
 import mx.celayareporta.app.datos.red.Contacto
@@ -66,7 +67,7 @@ fun AjustesScreen(
     val ctx = LocalContext.current
     var confirmarBorrado by remember { mutableStateOf(false) }
     var editarContacto by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize().fondoSuave()) {
         Encabezado("Ajustes", alVolver)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Seccion("Accesibilidad")
@@ -118,7 +119,7 @@ fun AjustesScreen(
             }
 
             Text(
-                "Celaya Reporta ${BuildConfig.VERSION_NAME} · Hackathon Celaya Innova 2026.\nMapas © colaboradores de OpenStreetMap. Tipografía Montserrat (OFL).",
+                "Celaya Reporta ${BuildConfig.VERSION_NAME} · Hackathon Celaya Innova 2026.\nMapas y calles del fondo © colaboradores de OpenStreetMap (ODbL). Tipografía Montserrat (OFL).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 12.dp).navigationBarsPadding(),

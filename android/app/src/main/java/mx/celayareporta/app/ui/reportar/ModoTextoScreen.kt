@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import mx.celayareporta.app.ui.fondo.fondoSuave
 import mx.celayareporta.app.datos.Repositorio
 import mx.celayareporta.app.datos.red.ResultadoBusqueda
 import mx.celayareporta.app.dominio.CENTRO_CELAYA
@@ -87,7 +88,7 @@ fun ModoTextoScreen(vm: ReportarViewModel, repo: Repositorio, alVolver: () -> Un
         }
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+    Column(Modifier.fillMaxSize().fondoSuave().imePadding()) {
         Encabezado("Reportar sin foto", alVolver)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Rotulo("¿Qué pasa?")

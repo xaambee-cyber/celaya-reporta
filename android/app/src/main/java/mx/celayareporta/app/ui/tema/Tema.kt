@@ -189,7 +189,9 @@ fun CelayaTema(
                 large = RoundedCornerShape(24.dp),
                 extraLarge = RoundedCornerShape(32.dp),
             ),
-            content = contenido,
-        )
+        ) {
+            // Texto sobre el fondo (fuera de tarjetas): claro en modo oscuro, nunca negro sobre negro.
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides colores.onBackground, content = contenido)
+        }
     }
 }

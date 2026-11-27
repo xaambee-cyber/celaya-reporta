@@ -248,4 +248,37 @@ class CapturasTest {
     }
 
     @Test fun c19_revisar_modo_facil() = revisar("19-revisar-modo-facil", "Hay un bache enorme frente a la escuela", conFoto = false, modoFacil = true)
+
+    /**
+     * Fotogramas de una animación: el reloj queda congelado y se captura en cada [ms].
+     * (Las animaciones infinitas no corren en pruebas; se ven en su primer cuadro.)
+     */
+    private fun cuadros(nombre: String, ms: List<Long>, contenido: @Composable () -> Unit) {
+        regla.mainClock.autoAdvance = false
+        regla.setContent {
+            CelayaTema(tema = "claro", reducirMovimiento = false) {
+                CompositionLocalProvider(LocalMapasActivos provides false) { Box(Modifier.fillMaxSize()) { contenido() } }
+            }
+        }
+        var t = 0L
+        ms.forEachIndexed { i, m ->
+            regla.mainClock.advanceTimeBy(m - t)
+            t = m
+            regla.onRoot().captureRoboImage("build/capturas/$nombre-${i + 1}.png")
+        }
+    }
+
+    @Test fun c24_enviado_cuadros() = cuadros("24-enviado", listOf(450, 1100, 1900, 3400)) { Enviado(reporteEjemplo(1, 0), {}, {}) }
+
+    @Test fun c25_seguimiento_cuadros() = cuadros("25-seguimiento", listOf(350, 1000, 1700, 2600)) {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(16.dp)) {
+            mx.celayareporta.app.ui.componentes.Tarjeta { mx.celayareporta.app.ui.componentes.LineaTiempo(3, reporteEjemplo(3).eventos) }
+        }
+    }
+
+    @Test fun c26_inicio_cuadros() = cuadros("26-inicio", listOf(250, 800, 1800)) {
+        InicioScreen(ResumenInicio(abiertos = 2, resueltos = 5), {}, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test fun c27_guia_cfe() = pantalla("27-guia-cfe") { GuiaDetalle("cfe", {}) }
 }

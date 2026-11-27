@@ -10,6 +10,12 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
+import mx.celayareporta.app.ui.componentes.Enfatizada
+import mx.celayareporta.app.ui.componentes.Estandar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -117,19 +123,32 @@ private fun Rutas(c: Contenedor, ajustes: Ajustes, destino: MutableStateFlow<Str
     }
 
     val sinMovimiento = ajustes.reducirMovimiento
-    val entrar: AnimatedContentTransitionScope<*>.() -> EnterTransition = {
-        if (sinMovimiento) EnterTransition.None else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) + fadeIn(tween(300))
+    // Eje compartido: la pantalla nueva entra un quinto del ancho y se posa (curva enfatizada);
+    // la anterior se corre un poco y se desvanece. Desde la intro, el inicio se disuelve.
+    val entrar: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        when {
+            sinMovimiento -> EnterTransition.None
+            initialState.destination.route == "intro" -> fadeIn(tween(520)) + scaleIn(tween(620, easing = Enfatizada), initialScale = 0.96f)
+            else -> slideInHorizontally(tween(440, easing = Enfatizada)) { it / 5 } + fadeIn(tween(260, delayMillis = 60))
+        }
     }
-    val salir: AnimatedContentTransitionScope<*>.() -> ExitTransition = {
-        if (sinMovimiento) ExitTransition.None else fadeOut(tween(200))
+    val salir: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        when {
+            sinMovimiento -> ExitTransition.None
+            initialState.destination.route == "intro" -> fadeOut(tween(380))
+            else -> slideOutHorizontally(tween(340, easing = Estandar)) { -it / 10 } + fadeOut(tween(200))
+        }
     }
-    val volver: AnimatedContentTransitionScope<*>.() -> EnterTransition = {
-        if (sinMovimiento) EnterTransition.None else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) + fadeIn(tween(300))
+    val volver: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (sinMovimiento) EnterTransition.None else slideInHorizontally(tween(440, easing = Enfatizada)) { -it / 5 } + fadeIn(tween(260, delayMillis = 60))
+    }
+    val volverSalir: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (sinMovimiento) ExitTransition.None else slideOutHorizontally(tween(340, easing = Estandar)) { it / 8 } + fadeOut(tween(200))
     }
 
     CompositionLocalProvider(LocalGuia provides guia) {
         Box(Modifier.fillMaxSize()) {
-            NavHost(nav, startDestination = "intro", enterTransition = entrar, exitTransition = salir, popEnterTransition = volver, popExitTransition = salir) {
+            NavHost(nav, startDestination = "intro", enterTransition = entrar, exitTransition = salir, popEnterTransition = volver, popExitTransition = volverSalir) {
                 composable("intro") {
                     IntroLogo(ajustes.reducirMovimiento) {
                         nav.navigate(if (ajustes.onboardingVisto) "inicio" else "bienvenida") { popUpTo("intro") { inclusive = true } }

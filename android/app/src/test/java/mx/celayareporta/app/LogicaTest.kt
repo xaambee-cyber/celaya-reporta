@@ -8,6 +8,7 @@ import mx.celayareporta.app.dominio.avancePlazo
 import mx.celayareporta.app.dominio.domicilio
 import mx.celayareporta.app.dominio.ligaMaps
 import mx.celayareporta.app.dominio.telefono10
+import mx.celayareporta.app.ui.reportar.etiquetaPrivacidad
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -70,5 +71,15 @@ class LogicaTest {
         assertNotNull(a)
         assertEquals(2, a!!.dia)
         assertFalse(a.vencido)
+    }
+
+    @Test fun etiquetaDePrivacidadConcuerda() {
+        val e = ::etiquetaPrivacidad
+        assertEquals("1 rostro difuminado", e(1, 0))
+        assertEquals("2 rostros difuminados", e(2, 0))
+        assertEquals("1 placa difuminada", e(0, 1))
+        assertEquals("3 placas difuminadas", e(0, 3))
+        assertEquals("1 rostro y 1 placa difuminados", e(1, 1))
+        assertEquals("Revisada: sin rostros ni placas", e(0, 0))
     }
 }

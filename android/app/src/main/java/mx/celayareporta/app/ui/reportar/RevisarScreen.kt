@@ -50,6 +50,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +63,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import mx.celayareporta.app.ui.fondo.fondoSuave
+import mx.celayareporta.app.ui.fondo.fondoGuinda
+import mx.celayareporta.app.ui.componentes.entrada
+import mx.celayareporta.app.ui.componentes.sombraCalida
 import mx.celayareporta.app.datos.red.ColoniaSimple
 import mx.celayareporta.app.datos.red.IncidenciaDto
 import mx.celayareporta.app.datos.red.Propuesta
@@ -102,7 +108,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
     val dictado = rememberDictado { vm.ponerDescripcion((b.descripcion + " " + it).trim()) }
     val externo = prop?.tipo == "externo" && b.incidencia == null
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+    Column(Modifier.fillMaxSize().fondoSuave().imePadding()) {
         Encabezado("Revisa y envía", alVolver, subtitulo = prop?.ia?.let { if (it.simulada) "IA simulada (sin llave de Gemini)" else if (it.degradada) "IA de respaldo" else null })
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // ── Emergencia
@@ -112,7 +118,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
                 }
             }
             // ── Lo que dijo la IA
-            if (prop != null) item { CabeceraIa(prop, b.incidencia) }
+            if (prop != null) item { Box(Modifier.entrada(0)) { CabeceraIa(prop, b.incidencia) } }
 
             // ── No es del municipio: guía de JUMAPA, CFE o 911
             if (externo && prop?.guia != null) item {
@@ -155,7 +161,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
             // ── Foto
             val foto = b.foto
             if (foto != null && b.usarFoto) item {
-                Tarjeta(relleno = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                Tarjeta(relleno = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.entrada(1)) {
                     Box {
                         Image(foto.vista.asImageBitmap(), contentDescription = "Foto del problema", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                         Surface(Modifier.align(Alignment.BottomStart).padding(10.dp), shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) {
@@ -171,7 +177,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
 
             // ── QUÉ
             if (!externo) item {
-                Tarjeta {
+                Tarjeta(modifier = Modifier.entrada(2)) {
                     Rotulo("Qué")
                     val inc = b.incidencia
                     if (inc != null) {
@@ -198,7 +204,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
 
             // ── DÓNDE
             if (!externo) item {
-                Tarjeta {
+                Tarjeta(modifier = Modifier.entrada(3)) {
                     Rotulo("Dónde")
                     val p = b.punto
                     if (p != null) {
@@ -238,7 +244,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
 
             // ── DETALLES
             if (!externo) item {
-                Tarjeta {
+                Tarjeta(modifier = Modifier.entrada(4)) {
                     Rotulo("Detalles para la cuadrilla (opcional)")
                     OutlinedTextField(
                         value = b.descripcion,
@@ -254,7 +260,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
 
             // ── CONTACTO
             if (!externo) item {
-                Tarjeta {
+                Tarjeta(modifier = Modifier.entrada(5)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Que el municipio pueda contactarme", style = MaterialTheme.typography.titleMedium)
@@ -280,7 +286,7 @@ fun RevisarScreen(vm: ReportarViewModel, alVolver: () -> Unit, alOtraFoto: () ->
         if (!externo) {
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(16.dp).navigationBarsPadding()) {
                 b.faltante?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
-                BotonPrincipal("Enviar reporte", alPulsar = vm::enviar, icono = Icons.Filled.Send, habilitado = b.faltante == null, cargando = fase == Fase.Enviando)
+                BotonPrincipal("Enviar reporte", alPulsar = vm::enviar, icono = Icons.Filled.Send, habilitado = b.faltante == null, cargando = fase == Fase.Enviando, destacado = true)
             }
         }
     }
@@ -330,7 +336,38 @@ private fun CabeceraIa(p: Propuesta, elegida: IncidenciaDto?) {
     if (elegida != null && p.tipo != "propuesta") return
     // En "pregunta" la tarjeta de abajo ya pregunta; no se repite arriba.
     if (p.tipo == "pregunta") return
-    Aviso(texto, tipo, titulo = titulo)
+    if (p.tipo == "propuesta" && p.confianza > 0) TarjetaIa(titulo, p) else Aviso(texto, tipo, titulo = titulo)
+}
+
+/** Lo que dijo la IA, con un anillo de confianza que se dibuja al entrar. */
+@Composable
+private fun TarjetaIa(titulo: String, p: Propuesta) {
+    val reducido = mx.celayareporta.app.ui.tema.LocalAccesibilidad.current.reducirMovimiento
+    val avance = remember { androidx.compose.animation.core.Animatable(if (reducido) p.confianza.toFloat() else 0f) }
+    LaunchedEffect(Unit) { avance.animateTo(p.confianza.toFloat(), androidx.compose.animation.core.tween(1200, delayMillis = 200, easing = mx.celayareporta.app.ui.componentes.Enfatizada)) }
+    val color = if (p.requiereConfirmacion) Paleta.Dorado else Color(0xFF8FD3A8)
+    Row(
+        Modifier.fillMaxWidth().sombraCalida(RoundedCornerShape(24.dp), 4.dp).clip(RoundedCornerShape(24.dp)).fondoGuinda(arcos = false).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val g = 6.dp.toPx()
+                val caja = androidx.compose.ui.geometry.Size(size.width - g, size.height - g)
+                val o = androidx.compose.ui.geometry.Offset(g / 2, g / 2)
+                drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, o, caja, style = androidx.compose.ui.graphics.drawscope.Stroke(g))
+                drawArc(color, -90f, 360f * avance.value, false, o, caja, style = androidx.compose.ui.graphics.drawscope.Stroke(g, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            Text("${(avance.value * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = Color.White)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("INTELIGENCIA ARTIFICIAL", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE8CF9C))
+            Text(titulo, style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text(p.mensaje, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.88f), modifier = Modifier.padding(top = 2.dp))
+            if (p.motivo.isNotBlank()) Text(p.motivo, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp))
+        }
+    }
 }
 
 @Composable
@@ -370,7 +407,14 @@ fun etiquetaPrivacidad(rostros: Int, placas: Int): String {
         rostros.takeIf { it > 0 }?.let { if (it == 1) "1 rostro" else "$it rostros" },
         placas.takeIf { it > 0 }?.let { if (it == 1) "1 placa" else "$it placas" },
     )
-    return if (partes.isEmpty()) "Revisada: sin rostros ni placas" else partes.joinToString(" y ") + " difuminados"
+    if (partes.isEmpty()) return "Revisada: sin rostros ni placas"
+    // Concordancia: "1 rostro difuminado", "2 placas difuminadas", "1 rostro y 1 placa difuminados".
+    val participio = when {
+        placas == 0 -> if (rostros == 1) "difuminado" else "difuminados"
+        rostros == 0 -> if (placas == 1) "difuminada" else "difuminadas"
+        else -> "difuminados"
+    }
+    return partes.joinToString(" y ") + " " + participio
 }
 
 /** "FRACC. EL VERGEL" → "Fracc. El Vergel" */

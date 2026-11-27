@@ -55,8 +55,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import mx.celayareporta.app.ui.tema.ColoresEstatus
 import mx.celayareporta.app.ui.tema.LocalAccesibilidad
+import mx.celayareporta.app.ui.tema.Paleta
 
 @Composable
 fun Encabezado(
@@ -93,6 +100,7 @@ fun BotonPrincipal(
     cargando: Boolean = false,
     colorFondo: Color = MaterialTheme.colorScheme.primary,
     colorTexto: Color = MaterialTheme.colorScheme.onPrimary,
+    destacado: Boolean = false,
 ) {
     val acc = LocalAccesibilidad.current
     val haptica = LocalHapticFeedback.current
@@ -107,6 +115,7 @@ fun BotonPrincipal(
     Surface(
         modifier = modifier.fillMaxWidth().heightIn(min = acc.botonAlto).scale(escala)
             .clip(RoundedCornerShape(20.dp))
+            .let { if (destacado && activo) it.brillo(intensidad = 0.22f, ms = 1300, pausa = 2600) else it }
             .clickable(interaccion, indication = androidx.compose.material3.ripple(), enabled = activo, role = Role.Button) {
                 haptica.performHapticFeedback(HapticFeedbackType.LongPress)
                 alPulsar()
@@ -153,9 +162,14 @@ fun BotonSecundario(texto: String, alPulsar: () -> Unit, modifier: Modifier = Mo
 @Composable
 fun Tarjeta(modifier: Modifier = Modifier, alPulsar: (() -> Unit)? = null, relleno: PaddingValues = PaddingValues(18.dp), contenido: @Composable ColumnScope.() -> Unit) {
     val acc = LocalAccesibilidad.current
-    val forma = RoundedCornerShape(22.dp)
+    val forma = RoundedCornerShape(24.dp)
+    val interaccion = remember { MutableInteractionSource() }
     Surface(
-        modifier = modifier.fillMaxWidth().clip(forma).let { if (alPulsar != null) it.clickable(onClick = alPulsar) else it },
+        modifier = modifier.fillMaxWidth()
+            .let { if (alPulsar != null) it.presionable(interaccion) else it }
+            .sombraCalida(forma)
+            .clip(forma)
+            .let { if (alPulsar != null) it.clickable(interaccion, indication = androidx.compose.material3.ripple(), onClick = alPulsar) else it },
         shape = forma,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(acc.borde, if (acc.altoContraste) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant),
@@ -172,11 +186,22 @@ fun Rotulo(texto: String, modifier: Modifier = Modifier, color: Color = Material
 
 @Composable
 fun ChipEstatus(texto: String, estatus: Int?, estado: String = "", modifier: Modifier = Modifier) {
-    Box(
-        modifier.clip(RoundedCornerShape(99.dp)).background(ColoresEstatus.fondo(estatus, estado)).padding(horizontal = 12.dp, vertical = 5.dp)
+    val fondo by androidx.compose.animation.animateColorAsState(ColoresEstatus.fondo(estatus, estado), tween(400), label = "fondo")
+    val frente by androidx.compose.animation.animateColorAsState(ColoresEstatus.texto(estatus, estado), tween(400), label = "frente")
+    val vivo = estado != "fallido" && (estatus == 1 || estatus == 2)
+    val pulso by mx.celayareporta.app.ui.fondo.rememberPulso(1800)
+    Row(
+        modifier.clip(RoundedCornerShape(99.dp)).background(fondo).padding(start = 10.dp, end = 12.dp, top = 5.dp, bottom = 5.dp)
             .semantics { contentDescription = "Estado: $texto" },
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(texto, style = MaterialTheme.typography.labelMedium, color = ColoresEstatus.texto(estatus, estado), fontWeight = FontWeight.Bold)
+        Canvas(Modifier.size(10.dp)) {
+            val r = size.minDimension / 2
+            if (vivo) drawCircle(frente, radius = r * (0.6f + pulso * 1.1f), alpha = (1f - pulso) * 0.45f)
+            drawCircle(frente, radius = r * 0.6f)
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(texto, style = MaterialTheme.typography.labelMedium, color = frente, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -239,21 +264,31 @@ fun BarraPlazo(dia: Int, de: Int, fraccion: Float, vencido: Boolean) {
             Text(if (vencido) "Superó el plazo de ~$de días" else "día $dia de ~$de", style = MaterialTheme.typography.bodySmall, color = if (vencido) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.size(8.dp))
-        LinearProgressIndicator(
-            progress = { fraccion },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 10.dp).clip(RoundedCornerShape(99.dp)),
-            color = if (vencido) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            drawStopIndicator = {},
-        )
+        val reducido = LocalAccesibilidad.current.reducirMovimiento
+        val avance = remember { androidx.compose.animation.core.Animatable(if (reducido) fraccion else 0f) }
+        LaunchedEffect(fraccion) { avance.animateTo(fraccion, tween(1100, delayMillis = 250, easing = Enfatizada)) }
+        val pista = MaterialTheme.colorScheme.surfaceVariant
+        val colores = if (vencido) listOf(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.error) else listOf(Paleta.Dorado, Paleta.DoradoTexto)
+        Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            drawRoundRect(pista, cornerRadius = r)
+            val w = size.width * avance.value.coerceIn(0f, 1f)
+            if (w > 0f) drawRoundRect(Brush.horizontalGradient(colores, 0f, w.coerceAtLeast(1f)), size = androidx.compose.ui.geometry.Size(w.coerceAtLeast(size.height), size.height), cornerRadius = r)
+        }
     }
 }
 
 @Composable
 fun Cargando(texto: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        CircularProgressIndicator()
-        Spacer(Modifier.size(16.dp))
-        Text(texto, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        PalomaCargando(texto)
     }
+}
+
+/** Sombra corta y cálida (guinda) que separa la tarjeta del fondo con trama. */
+@Composable
+fun Modifier.sombraCalida(forma: androidx.compose.ui.graphics.Shape, alto: androidx.compose.ui.unit.Dp = 3.dp): Modifier {
+    val acc = LocalAccesibilidad.current
+    if (acc.altoContraste || acc.oscuro) return this
+    return this.shadow(alto, forma, clip = false, ambientColor = Paleta.Guinda700.copy(alpha = 0.10f), spotColor = Paleta.Guinda700.copy(alpha = 0.16f))
 }

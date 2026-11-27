@@ -45,6 +45,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.selection.toggleable
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import mx.celayareporta.app.ui.componentes.sombraCalida
+import mx.celayareporta.app.ui.fondo.fondoGuinda
+import mx.celayareporta.app.ui.fondo.luz
+import mx.celayareporta.app.ui.fondo.dibujarPaloma
+import mx.celayareporta.app.ui.fondo.dibujarForma
 import mx.celayareporta.app.datos.Ajustes
 import mx.celayareporta.app.ui.componentes.BotonPrincipal
 import mx.celayareporta.app.ui.tema.LocalAccesibilidad
@@ -68,7 +77,8 @@ fun Bienvenida(ajustes: Ajustes, alCambiar: (Ajustes) -> Unit, alTerminar: () ->
         paginas.getOrNull(estado.currentPage)?.let { acc.decir("${it.titulo}. ${it.texto}") }
             ?: acc.decir("Hecha para todos. Puedes activar el modo fácil, leer en voz alta o alto contraste.")
     }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+    mx.celayareporta.app.ui.fondo.FondoCelaya(mx.celayareporta.app.ui.fondo.Fondo.PALOMAS) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.clip(RoundedCornerShape(12.dp)).background(androidx.compose.ui.graphics.Color.White).padding(6.dp)) {
                 mx.celayareporta.app.ui.intro.LogoOficial(Modifier.width(118.dp))
@@ -78,13 +88,17 @@ fun Bienvenida(ajustes: Ajustes, alCambiar: (Ajustes) -> Unit, alTerminar: () ->
         }
         HorizontalPager(estado, Modifier.weight(1f)) { i ->
             val p = paginas.getOrNull(i)
-            if (p != null) PaginaInfo(p) else PaginaAccesibilidad(ajustes, alCambiar)
+            // Paralaje: la ilustración se desliza más que el texto.
+            val desfase = { (estado.currentPage - i) + estado.currentPageOffsetFraction }
+            if (p != null) PaginaInfo(p, i, desfase) else PaginaAccesibilidad(ajustes, alCambiar)
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
             repeat(total) { i ->
+                // El punto activo se estira con el dedo, no salta.
+                val cerca = (1f - kotlin.math.abs((estado.currentPage + estado.currentPageOffsetFraction) - i)).coerceIn(0f, 1f)
                 Box(
-                    Modifier.padding(4.dp).height(8.dp).width(if (i == estado.currentPage) 26.dp else 8.dp).clip(CircleShape)
-                        .background(if (i == estado.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
+                    Modifier.padding(4.dp).height(8.dp).width(8.dp + 20.dp * cerca).clip(CircleShape)
+                        .background(androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.primary, cerca)),
                 )
             }
         }
@@ -92,16 +106,20 @@ fun Bienvenida(ajustes: Ajustes, alCambiar: (Ajustes) -> Unit, alTerminar: () ->
             texto = if (estado.currentPage < total - 1) "Siguiente" else "Empezar",
             alPulsar = { if (estado.currentPage < total - 1) alcance.launch { estado.animateScrollToPage(estado.currentPage + 1) } else alTerminar() },
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            destacado = estado.currentPage == total - 1,
         )
+    }
     }
 }
 
 @Composable
-private fun PaginaInfo(p: Pagina) {
+private fun PaginaInfo(p: Pagina, indice: Int, desfase: () -> Float) {
     Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(150.dp).clip(RoundedCornerShape(48.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(p.icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp))
-        }
+        Ilustracion(p.icono, indice, Modifier.graphicsLayer {
+            translationX = desfase() * size.width * 0.45f
+            val e = 1f - kotlin.math.abs(desfase()).coerceIn(0f, 1f) * 0.25f
+            scaleX = e; scaleY = e
+        })
         Spacer(Modifier.height(32.dp))
         Text(p.titulo, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(12.dp))
@@ -140,3 +158,42 @@ fun Interruptor(icono: ImageVector, titulo: String, sub: String, valor: Boolean,
         Switch(checked = valor, onCheckedChange = null)
     }
 }
+
+/**
+ * Círculo guinda con el ícono y, alrededor, piezas del logo oficial en órbita
+ * (palomas, la C y hojas de la rama, según la página).
+ */
+@Composable
+private fun Ilustracion(icono: ImageVector, indice: Int, modifier: Modifier) {
+    val acc = LocalAccesibilidad.current
+    val t by if (acc.reducirMovimiento) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0.1f) }
+    else androidx.compose.animation.core.rememberInfiniteTransition(label = "orbita").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14_000, easing = androidx.compose.animation.core.LinearEasing)), label = "t",
+    )
+    val orbita = MaterialTheme.colorScheme.outline
+    Box(modifier.size(250.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val c = center
+            luz(c, size.minDimension * 0.55f, mx.celayareporta.app.ui.tema.Paleta.Dorado.copy(alpha = 0.25f))
+            val r = size.minDimension * 0.44f
+            drawCircle(orbita, r, c, alpha = 0.7f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()), t * 200f)))
+            repeat(3) { k ->
+                val a = (t + k / 3f) * 2f * Math.PI.toFloat() * if (indice % 2 == 0) 1f else -1f
+                val pos = androidx.compose.ui.geometry.Offset(c.x + kotlin.math.cos(a) * r, c.y + kotlin.math.sin(a) * r)
+                val formas = mx.celayareporta.app.ui.fondo.FormasCelaya
+                when ((indice + k) % 3) {
+                    0 -> dibujarPaloma(pos, 46.dp.toPx(), grados = -8f)
+                    1 -> dibujarForma(formas.piezasC[k % formas.piezasC.size], pos, 30.dp.toPx(), mx.celayareporta.app.ui.tema.Paleta.Guinda500, grados = a * 20f)
+                    else -> dibujarForma(formas.rama, pos, 22.dp.toPx(), mx.celayareporta.app.ui.tema.Paleta.Olivo, grados = a * 25f)
+                }
+            }
+        }
+        Box(
+            Modifier.size(150.dp).sombraCalida(CircleShape, 8.dp).clip(CircleShape).fondoGuinda(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icono, contentDescription = null, tint = Color.White, modifier = Modifier.size(68.dp))
+        }
+    }
+}
+

@@ -57,3 +57,13 @@ Sin servidor también funciona: en la app, Ajustes → Pruebas → **Modo demost
   en la página del Hackathon Celaya Innova 2026. Se usa tal cual (mismos trazos y colores) en la intro animada,
   el inicio y el ícono. Su uso en una app publicada queda sujeto a autorización del municipio.
 - Tipografía: Montserrat (SIL Open Font License).
+
+## Diseño y movimiento
+- Fondos con identidad: trama de palomas oficiales (inicio, bienvenida), las calles reales del centro de
+  Celaya que se revelan desde el Jardín (mis reportes, cerca de ti; `android/scripts/generar_mapa_centro.py`),
+  y luz + grano en las pantallas de trabajo. Cada guía tiene su fondo vivo: olas (JUMAPA), corriente (CFE),
+  ondas de alerta (911).
+- La paloma oficial acompaña el seguimiento: baja por la línea de tiempo hasta el paso en que va el reporte.
+- Animaciones: entradas escalonadas, resortes al tocar, contadores, anillo de confianza de la IA, folio que
+  rueda y confeti hecho con piezas del logo. Todo se apaga con "Reducir movimiento"; con "Alto contraste"
+  los fondos quedan lisos. Sin emojis: solo vectores.
