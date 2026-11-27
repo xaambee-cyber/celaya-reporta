@@ -135,7 +135,7 @@ struct IntroLogo: View {
     var alTerminar: () -> Void
     @State private var inicio = Date()
     @State private var terminado = false
-    private let total: Double = 2600
+    let total: Double = 2600
 
     var body: some View {
         TimelineView(.animation(paused: reducirMovimiento || terminado)) { linea in

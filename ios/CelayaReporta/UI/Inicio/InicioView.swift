@@ -88,7 +88,7 @@ private struct BotonRedondo: View {
 
 private struct Saludo: View {
     @Environment(\.tema) private var tema
-    private let ahora = Date()
+    let ahora = Date()
 
     var body: some View {
         let hora = Calendar.current.component(.hour, from: ahora)
