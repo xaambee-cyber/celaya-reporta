@@ -21,6 +21,7 @@ import { rutasClasificar } from "./http/clasificar.js";
 import { rutasReportes } from "./http/reportes.js";
 import { rutasCatalogos } from "./http/catalogos.js";
 import { rutasPublicas } from "./http/publico.js";
+import { rutasCentro } from "./http/centro.js";
 
 export interface Opciones {
   memoria?: boolean;
@@ -103,6 +104,7 @@ export function crearServidor(ctx: Contexto): FastifyInstance {
   });
   app.setErrorHandler((err, req, res) => manejarError(err, req, res, ctx));
   rutasPublicas(app, ctx);
+  rutasCentro(app, ctx, ctx.cfg.CENTRO_DIR);
   rutasDispositivos(app, ctx);
   rutasClasificar(app, ctx);
   rutasReportes(app, ctx);

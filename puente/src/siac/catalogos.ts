@@ -18,7 +18,42 @@ export function limpiarTiempo(v: string | null | undefined): number | null {
   return n > 0 && n < 365 ? n : null;
 }
 
+/** Nombres oficiales, con acentos, de las áreas que el SIAC escribe pegadas ("ReportedeParquesyJardines"). */
+const NOMBRES_AREA: Record<string, string> = {
+  alumbradopublico: "Alumbrado Público",
+  aseopublico: "Aseo Público",
+  parquesyjardines: "Parques y Jardines",
+  ecologia: "Ecología",
+  baches: "Baches",
+  transportepublico: "Transporte Público",
+  transitoypoliciavial: "Tránsito y Policía Vial",
+  institutodelajuventud: "Instituto de la Juventud",
+  institutodelamujer: "Instituto de la Mujer",
+  desarrolloeconomico: "Desarrollo Económico",
+  fiscalizacion: "Fiscalización",
+  rastromunicipal: "Rastro Municipal",
+  panteones: "Panteones",
+  dif: "DIF",
+  coordinaciondeeducacion: "Coordinación de Educación",
+  participacionciudadana: "Participación Ciudadana",
+  coordinaciondeinfraestructura: "Coordinación de Infraestructura",
+  desarrollourbano: "Desarrollo Urbano",
+  coordinaciondesalud: "Coordinación de Salud",
+  coordinacionrural: "Coordinación Rural",
+  deporte: "Deporte",
+  cultura: "Cultura",
+  turismo: "Turismo",
+  vivienda: "Vivienda",
+};
+
 export function nombreArea(crudo: string): string {
+  const clave = crudo
+    .replace(/^Reporte\s*de\s*/i, "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[^a-z]/gi, "")
+    .toLowerCase();
+  if (NOMBRES_AREA[clave]) return NOMBRES_AREA[clave];
   return crudo
     .replace(/^Reporte\s*de\s*/i, "")
     .replace(/([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, "$1 $2")

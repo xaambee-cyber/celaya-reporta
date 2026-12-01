@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#140e10">
+  <title>Centro de mando · Celaya Reporta</title>
+  <link rel="icon" href="/centro/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/centro/centro.css">
+  <script src="/centro/centro.js" defer></script>
+</head>
+<body>
+  <div class="fondo" aria-hidden="true"><img class="paloma" src="/centro/simbolo.svg" alt=""></div>
+
+  <header class="barra">
+    <div class="marca">
+      <img src="/centro/logo.svg" alt="Gobierno Municipal de Celaya · Es la esperanza">
+      <span class="div" aria-hidden="true"></span>
+      <div>
+        <h1>Centro de mando</h1>
+        <p>Reportes ciudadanos en vivo · Celaya Reporta</p>
+      </div>
+      <span class="vivo" id="vivo" role="status"><i aria-hidden="true"></i>En vivo <small id="vivoHace">conectando…</small></span>
+      <span class="pildora-prueba" id="pildoraPrueba" hidden>SIAC DE PRUEBAS</span>
+    </div>
+    <div class="controles">
+      <div class="segmentado ocultable" role="group" aria-label="Periodo" id="periodo">
+        <button type="button" data-p="hoy" aria-pressed="false">Hoy</button>
+        <button type="button" data-p="7d" aria-pressed="true">7 días</button>
+        <button type="button" data-p="30d" aria-pressed="false">30 días</button>
+        <button type="button" data-p="todo" aria-pressed="false">Todo</button>
+      </div>
+      <label class="oculto-lector" for="dependencia">Dependencia</label>
+      <select class="selector ocultable" id="dependencia"><option value="">Todas las dependencias</option></select>
+      <a class="boton ocultable" id="exportar" href="/api/centro/exportar.csv?periodo=30d" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        Exportar
+      </a>
+      <button class="boton icono" id="sonido" type="button" aria-pressed="false" title="Sonido al llegar un reporte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="ondas" d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" opacity=".35"/></svg>
+        <span class="oculto-lector">Sonido</span>
+      </button>
+      <button class="boton icono" id="sala" type="button" title="Modo sala de control (pantalla completa)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg>
+        <span class="oculto-lector">Pantalla completa</span>
+      </button>
+      <button class="boton ocultable" id="salir" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+    <section class="vidrio mapa-panel" aria-labelledby="tMapa">
+      <div class="panel-cab">
+        <div>
+          <h2 id="tMapa">Mapa de Celaya</h2>
+          <p id="mapaSub">Cada punto es un problema. Si varios vecinos lo reportan, el punto crece.</p>
+        </div>
+      </div>
+      <div class="mapa-caja" id="mapaCaja">
+        <canvas id="mapa" aria-label="Mapa de reportes de Celaya" role="img"></canvas>
+        <div class="mapa-vacio" id="mapaVacio" hidden><div>Cargando las calles de Celaya…</div></div>
+        <div class="globo" id="globo" role="tooltip"></div>
+        <div class="mapa-herr">
+          <button type="button" id="zMas" title="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="oculto-lector">Acercar</span></button>
+          <button type="button" id="zMenos" title="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg><span class="oculto-lector">Alejar</span></button>
+          <button type="button" id="zCentro" title="Ver toda la ciudad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="oculto-lector">Ver toda la ciudad</span></button>
+          <button type="button" id="zCalor" title="Mapa de calor" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span class="oculto-lector">Mapa de calor</span></button>
+        </div>
+        <div class="leyenda" id="leyenda" aria-label="Categorías"></div>
+        <div class="creditos">Calles © colaboradores de OpenStreetMap</div>
+      </div>
+    </section>
+
+    <section class="vidrio fila-panel" aria-labelledby="tFila">
+      <div class="panel-cab">
+        <div>
+          <h2 id="tFila">Fila de atención</h2>
+          <p>Lo que va primero, y por qué.</p>
+        </div>
+      </div>
+      <p class="reglas">Orden por reglas fijas y públicas, sin IA: gravedad del tipo según el catálogo, vecinos que lo reportaron, días hábiles contra el plazo oficial y si está sobre una avenida.</p>
+      <ol class="fila" id="fila" aria-live="polite"></ol>
+    </section>
+
+    <section class="vidrio dep-panel" aria-labelledby="tDep">
+      <div class="panel-cab"><div><h2 id="tDep">Por dependencia</h2><p>Abiertos, en proceso, resueltos y vencidos.</p></div></div>
+      <div class="panel-cuerpo" id="dependencias"></div>
+    </section>
+
+    <section class="vidrio ia-panel" aria-labelledby="tIa">
+      <div class="panel-cab">
+        <div><h2 id="tIa">Calidad de la IA</h2><p>Lo que la IA propuso contra lo que el vecino envió.</p></div>
+        <div class="acciones"><button class="boton" id="verMedicion" type="button" hidden>Ver medición</button></div>
+      </div>
+      <div class="panel-cuerpo" id="ia"></div>
+    </section>
+
+    <section class="vidrio act-panel" aria-labelledby="tAct">
+      <div class="panel-cab"><div><h2 id="tAct">Actividad en vivo</h2><p>Cada envío y cada cambio de estatus del SIAC.</p></div></div>
+      <ul class="actividad" id="actividad" aria-live="polite"></ul>
+    </section>
+
+    <footer class="pie">
+      <span>Celaya Reporta · Hackathon Celaya Innova 2026 · Solo lectura: el SIAC sigue siendo la fuente de verdad.</span>
+      <span>Sin datos personales: nombre, teléfono y correo nunca se guardan aquí.</span>
+    </footer>
+  </main>
+
+  <div class="cajon-velo" id="velo"></div>
+  <aside class="cajon" id="cajon" aria-hidden="true" aria-labelledby="cajonTitulo" role="dialog">
+    <div class="cajon-cab">
+      <div><h3 id="cajonTitulo">Reporte</h3><p id="cajonSub"></p></div>
+      <button class="boton icono cerrar" id="cerrarCajon" type="button" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="oculto-lector">Cerrar</span></button>
+    </div>
+    <div class="cajon-cuerpo" id="cajonCuerpo"></div>
+  </aside>
+
+  <dialog class="ventana" id="ventanaMedicion" aria-labelledby="tMed">
+    <div class="cajon-cab">
+      <div><h3 id="tMed">Precisión medida</h3><p id="medSub"></p></div>
+      <button class="boton icono cerrar" id="cerrarMedicion" type="button" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="oculto-lector">Cerrar</span></button>
+    </div>
+    <div class="ventana-cuerpo" id="medCuerpo"></div>
+  </dialog>
+
+  <div class="avisos" id="avisos" aria-live="assertive"></div>
+</body>
+</html>

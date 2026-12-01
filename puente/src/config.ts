@@ -48,6 +48,9 @@ const esquema = z.object({
   CATALOGOS_DIR: z.string().default("./datos/siac-catalogos"),
   SONDEO_MS: z.coerce.number().int().default(5 * 60_000),
   ENVIO_MS: z.coerce.number().int().default(20_000),
+  /** Clave para entrar al centro de mando (/centro). Sin ella, el centro queda apagado en producción. */
+  CENTRO_CLAVE: z.string().min(6).optional(),
+  CENTRO_DIR: z.string().default("./publico/centro"),
   /** Desactiva las tareas de fondo (pruebas automáticas). */
   SIN_TAREAS: z.coerce.boolean().default(false),
 });
@@ -95,6 +98,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   return {
     ...base,
+    CENTRO_CLAVE: base.CENTRO_CLAVE ?? (base.ENTORNO === "produccion" ? undefined : "centro-celaya"),
     secretoTokens: Buffer.from(tokens!, "utf8"),
     claveCifrado,
     modoPruebaSiac:

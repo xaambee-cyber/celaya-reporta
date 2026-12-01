@@ -65,8 +65,11 @@ describe("limpieza de catálogos (datos sucios reales del SIAC de pruebas)", () 
   });
 
   it("pone nombres legibles", () => {
-    expect(nombreArea("ReportedeAlumbradoPublico")).toBe("Alumbrado Publico");
-    expect(nombreArea("Reporte de Transito y Policia Vial")).toBe("Transito y Policia Vial");
+    expect(nombreArea("ReportedeAlumbradoPublico")).toBe("Alumbrado Público");
+    expect(nombreArea("Reporte de Transito y Policia Vial")).toBe("Tránsito y Policía Vial");
+    expect(nombreArea("ReportedeParquesyJardines")).toBe("Parques y Jardines");
+    // Un área nueva que no conocemos se sigue separando por mayúsculas.
+    expect(nombreArea("ReportedeMovilidadUrbana")).toBe("Movilidad Urbana");
   });
 
   it("une la clave 105 repetida, quita servicios duplicados y la colonia 'SELECCIONE', sin perder colonias", () => {
@@ -76,7 +79,7 @@ describe("limpieza de catálogos (datos sucios reales del SIAC de pruebas)", () 
       [{ claveColonia: 1, Colonia: " SELECCIONE UNA COLONIA" }, { claveColonia: 3, Colonia: "ALAMEDA" }, { claveColonia: 99, Colonia: "Alameda" }],
     );
     expect(c.areas).toHaveLength(1);
-    expect(c.areas[0]!.nombreLimpio).toBe("Ecologia / Parquesy Jardines");
+    expect(c.areas[0]!.nombreLimpio).toBe("Ecología / Parques y Jardines");
     expect(c.servicios).toHaveLength(1);
     expect(c.servicios[0]!.tiempoDias).toBe(10);
     expect(c.colonias.map((x) => x.clave).sort()).toEqual([3, 99]);

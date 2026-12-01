@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#140e10">
+  <title>Entrar · Centro de mando · Celaya Reporta</title>
+  <link rel="icon" href="/centro/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/centro/centro.css">
+  <link rel="stylesheet" href="/centro/entrar.css">
+  <script src="/centro/entrar.js" defer></script>
+</head>
+<body class="entrar">
+  <div class="fondo" aria-hidden="true"><img class="paloma" src="/centro/simbolo.svg" alt=""></div>
+  <canvas id="calles" aria-hidden="true"></canvas>
+  <main class="caja-entrar">
+    <form class="vidrio tarjeta-entrar" id="forma" autocomplete="off">
+      <img class="logo" src="/centro/logo.svg" alt="Gobierno Municipal de Celaya · Es la esperanza">
+      <h1>Centro de mando</h1>
+      <p class="intro">Todos los reportes de Celaya Reporta, en vivo, sobre el mapa de la ciudad. Para las dependencias del municipio.</p>
+      <label for="clave">Clave de acceso</label>
+      <input id="clave" name="clave" type="password" required minlength="6" autocomplete="current-password" placeholder="Escribe la clave">
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="boton principal grande" type="submit" id="entrar">Entrar</button>
+      <ul class="promesas">
+        <li>Solo lectura: el SIAC sigue siendo la fuente de verdad.</li>
+        <li>Sin datos personales de los vecinos.</li>
+        <li>La fila de atención se ordena con reglas fijas, sin IA.</li>
+      </ul>
+    </form>
+  </main>
+</body>
+</html>

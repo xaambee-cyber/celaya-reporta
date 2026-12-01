@@ -1,0 +1,20 @@
+body.entrar { min-height: 100vh; display: grid; place-items: center; overflow: hidden; }
+#calles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.9; }
+.caja-entrar { padding: 24px; width: 100%; max-width: none; margin: 0; display: grid; grid-template-columns: 1fr; place-items: center; min-height: 100vh; }
+.tarjeta-entrar { width: min(440px, 100%); padding: 30px 30px 24px; display: grid; gap: 12px; animation: caer 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.tarjeta-entrar .logo { width: 220px; height: auto; margin: 0 auto 6px; display: block; }
+.tarjeta-entrar h1 { margin: 6px 0 0; text-align: center; font: 800 26px/1.15 var(--titulo); letter-spacing: -0.01em; }
+.tarjeta-entrar .intro { margin: 0 0 8px; text-align: center; color: var(--texto-2); font-size: 14px; }
+.tarjeta-entrar label { font: 700 11.5px var(--titulo); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dorado-claro); }
+.tarjeta-entrar input {
+  padding: 14px 15px; border-radius: 14px; border: 1px solid var(--borde-fuerte); background: rgba(10, 6, 8, 0.55);
+  font: 600 16px var(--cuerpo); letter-spacing: 0.04em; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.tarjeta-entrar input:focus { outline: none; border-color: var(--rosa); box-shadow: 0 0 0 4px rgba(240, 169, 189, 0.15); }
+.boton.grande { justify-content: center; padding: 14px; font-size: 15px; border-radius: 14px; margin-top: 4px; }
+.boton.grande[disabled] { opacity: 0.6; cursor: wait; }
+.error { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 107, 87, 0.12); border: 1px solid rgba(255, 107, 87, 0.3); color: #ffc4bb; font-size: 13.5px; }
+.tarjeta-entrar.sacude { animation: sacudir 0.4s; }
+@keyframes sacudir { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.promesas { list-style: none; margin: 10px 0 0; padding: 14px 0 0; border-top: 1px solid var(--borde); display: grid; gap: 6px; color: var(--texto-3); font-size: 12.5px; }
+.promesas li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dorado); margin: 0 9px 2px 2px; }

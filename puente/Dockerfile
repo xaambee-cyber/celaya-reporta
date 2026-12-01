@@ -16,6 +16,7 @@ COPY --from=build /app/dist ./dist
 COPY package.json ./
 COPY datos/siac-catalogos ./datos/siac-catalogos
 COPY datos/osm-celaya.json ./datos/osm-celaya.json
+COPY publico ./publico
 RUN mkdir -p /app/datos/evidencias && chown -R puente:puente /app/datos
 USER puente
 EXPOSE 8080
