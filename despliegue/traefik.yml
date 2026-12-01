@@ -1,0 +1,21 @@
+# Ruta de Traefik para Celaya Reporta. Va en /etc/dokploy/traefik/dynamic/celaya-reporta.yml.
+# Traefik encuentra el contenedor por su nombre (celaya-puente) en la red dokploy-network.
+# Dominio gratuito y sin cuenta: sslip.io resuelve <lo-que-sea>.72-60-117-132.sslip.io a esa IP.
+http:
+  routers:
+    celaya-reporta-http:
+      rule: Host(`celaya-reporta.72-60-117-132.sslip.io`)
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: celaya-puente
+    celaya-reporta:
+      rule: Host(`celaya-reporta.72-60-117-132.sslip.io`)
+      entryPoints: [websecure]
+      service: celaya-puente
+      tls:
+        certResolver: letsencrypt
+  services:
+    celaya-puente:
+      loadBalancer:
+        servers:
+          - url: http://celaya-puente:8080

@@ -62,9 +62,13 @@ class TransporteHttp implements Transporte {
         },
       );
       req.on("socket", (s) => {
-        if (!s.connecting) conectado = true;
+        // Un socket reusado (keep-alive) ya está conectado: no se le cuelgan más
+        // escuchas, que se acumulaban en cada petición (MaxListenersExceededWarning).
+        if (!s.connecting) {
+          conectado = true;
+          return;
+        }
         s.once("connect", () => (conectado = true));
-        s.once("secureConnect", () => (conectado = true));
       });
       req.on("timeout", () => req.destroy(new Error("tiempo de espera agotado")));
       req.on("error", (e) => rechazar(new ErrorRed(`Red con el SIAC: ${e.message}`, !conectado)));

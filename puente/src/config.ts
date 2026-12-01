@@ -22,6 +22,12 @@ const esquema = z.object({
   SIAC_TIMEOUT_MS: z.coerce.number().int().default(15_000),
   /** Clave de servicio para baches: el catálogo de pruebas no trae ninguna. */
   SIAC_SERVICIO_BACHES: z.string().optional(),
+  /**
+   * Marca los envíos al SIAC real como prueba ("PRUEBA TECNICA - NO ATENDER" y datos
+   * de contacto ficticios). "auto" = sí fuera de producción. En el servidor del
+   * hackathon va en "si": el SIAC de pruebas del municipio no debe recibir datos reales.
+   */
+  SIAC_PRUEBA: z.enum(["auto", "si", "no"]).default("auto"),
   PETICION_MAX: z.coerce.number().int().default(1000),
 
   IA_MODO: z.enum(["simulado", "gemini"]).default("simulado"),
@@ -91,6 +97,8 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ...base,
     secretoTokens: Buffer.from(tokens!, "utf8"),
     claveCifrado,
-    modoPruebaSiac: base.SIAC_MODO === "real" && base.ENTORNO !== "produccion",
+    modoPruebaSiac:
+      base.SIAC_MODO === "real" &&
+      (base.SIAC_PRUEBA === "si" || (base.SIAC_PRUEBA === "auto" && base.ENTORNO !== "produccion")),
   };
 }

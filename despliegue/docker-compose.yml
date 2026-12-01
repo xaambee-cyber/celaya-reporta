@@ -1,0 +1,48 @@
+# Celaya Reporta en el VPS del equipo (servidor de demostración del hackathon).
+# Se levanta por SSH con scripts/desplegar.sh. Usa el Traefik que ya corre en el VPS:
+# la ruta https vive en /etc/dokploy/traefik/dynamic/celaya-reporta.yml (ver traefik.yml).
+# Los secretos están en /srv/celaya-reporta/*.env (permiso 600), nunca en el repositorio.
+#
+# El municipio NO necesita esto: en sus servidores basta el docker-compose.yml de la raíz.
+
+name: celaya-reporta
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: /srv/celaya-reporta/db.env
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reporta -d reporta"]
+      interval: 5s
+      retries: 20
+
+  puente:
+    build:
+      context: ../puente
+    image: celaya-reporta-puente:latest
+    container_name: celaya-puente
+    restart: unless-stopped
+    env_file: /srv/celaya-reporta/puente.env
+    environment:
+      DB_MODO: postgres
+      EVIDENCIAS_DIR: /app/datos/evidencias
+    volumes:
+      - evidencias:/app/datos/evidencias
+    depends_on:
+      db:
+        condition: service_healthy
+    # "interna" para la base; dokploy-network para que Traefik la encuentre por nombre.
+    networks: [interna, dokploy-network]
+
+volumes:
+  datos-db:
+  evidencias:
+
+networks:
+  interna: {}
+  dokploy-network:
+    external: true
