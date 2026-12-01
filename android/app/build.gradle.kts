@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,9 +9,17 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
-// Dirección del puente. En debug: 127.0.0.1 por el cable USB (adb reverse tcp:8080 tcp:8080).
-// En release se pasa con:  ./gradlew assembleRelease -PpuenteUrl=https://tu-dominio
-val puenteUrl = (project.findProperty("puenteUrl") as String?) ?: "https://reporta.ejemplo.mx"
+// Dirección del puente. Por defecto, el servidor de demostración del hackathon (HTTPS).
+// Otro servidor:  ./gradlew assembleRelease -PpuenteUrl=https://tu-dominio
+// Para depurar con el puente en la PC:  -PpuenteUrlDebug=http://127.0.0.1:8080  + adb reverse tcp:8080 tcp:8080
+val puenteUrl = (project.findProperty("puenteUrl") as String?) ?: "https://celaya-reporta.72-60-117-132.sslip.io"
+val puenteUrlDebug = (project.findProperty("puenteUrlDebug") as String?) ?: puenteUrl
+// Firma de entrega: android/firma.properties (fuera de git) apunta al .jks y sus claves.
+// Sin ese archivo se firma con la llave de depuración (igual se instala).
+val firma = Properties().apply {
+    val f = rootProject.file("firma.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
 // Huellas SHA-256 del certificado del puente para fijarlo (separadas por coma). Vacío = sin fijar.
 val pinesTls = (project.findProperty("pinesTls") as String?) ?: ""
 
@@ -30,17 +40,28 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
+    signingConfigs {
+        if (firma.getProperty("archivo") != null) {
+            create("entrega") {
+                storeFile = rootProject.file(firma.getProperty("archivo"))
+                storePassword = firma.getProperty("clave")
+                keyAlias = firma.getProperty("alias")
+                keyPassword = firma.getProperty("clave")
+            }
+        }
+    }
+
     buildTypes {
         debug {
-            buildConfigField("String", "PUENTE_URL", "\"http://127.0.0.1:8080\"")
+            buildConfigField("String", "PUENTE_URL", "\"$puenteUrlDebug\"")
             isMinifyEnabled = false
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Firma de prueba para poder instalar el APK de entrega sin Play Store.
-            signingConfig = signingConfigs.getByName("debug")
+            // APK de entrega, instalable sin Play Store.
+            signingConfig = signingConfigs.findByName("entrega") ?: signingConfigs.getByName("debug")
         }
     }
 

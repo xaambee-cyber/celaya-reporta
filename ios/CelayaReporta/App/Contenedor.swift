@@ -18,6 +18,9 @@ final class Contenedor {
     let captura: String?
 
     static let versionApp = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
+    /// Servidor oficial (Info.plist → PuenteURL). En Ajustes → Pruebas se puede cambiar por otro.
+    static let servidorOficial = (Bundle.main.object(forInfoDictionaryKey: "PuenteURL") as? String)
+        .flatMap { $0.isEmpty ? nil : $0 } ?? "https://celaya-reporta.72-60-117-132.sslip.io"
 
     static let compartido: Contenedor = {
         let args = ProcessInfo.processInfo.arguments
@@ -38,7 +41,11 @@ final class Contenedor {
         ubicador = Ubicador()
         let api = ApiCliente(
             // UserDefaults se puede leer desde cualquier hilo (el cliente corre fuera del hilo principal).
-            baseUrl: { (captura == nil ? UserDefaults.standard : UserDefaults(suiteName: "capturas")!).string(forKey: "servidor_url") ?? "" },
+            baseUrl: {
+                let propio = (captura == nil ? UserDefaults.standard : UserDefaults(suiteName: "capturas")!)
+                    .string(forKey: "servidor_url")?.trimmingCharacters(in: .whitespaces) ?? ""
+                return propio.isEmpty ? Contenedor.servidorOficial : propio
+            },
             firmador: FirmadorSeguro(),
             versionApp: Self.versionApp
         )
@@ -46,9 +53,13 @@ final class Contenedor {
         if captura != nil { ubicador.fijo = centroCelaya }
     }
 
-    /// En modo demostración todo funciona sin servidor. Sin servidor configurado también:
-    /// en el iPhone no existe el "adb reverse" de Android, así que hay que escribir la dirección.
-    var modoDemo: Bool { captura != nil || prefs.ajustes.modoDemo || prefs.ajustes.servidorUrl.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// En modo demostración todo funciona sin servidor (para presentar sin internet).
+    /// Sin dirección escrita se usa el servidor oficial: la app funciona tal cual sale de la caja.
+    var modoDemo: Bool { captura != nil || prefs.ajustes.modoDemo }
+    var servidorActual: String {
+        let propio = prefs.ajustes.servidorUrl.trimmingCharacters(in: .whitespaces)
+        return propio.isEmpty ? Self.servidorOficial : propio
+    }
     var repo: Repositorio { modoDemo ? demo : remoto }
 
     func contacto() -> Contacto {

@@ -10,6 +10,7 @@ enum Ruta: Hashable {
     case guias
     case guia(String)
     case ajustes
+    case privacidad
 }
 
 /// Tema, accesibilidad, intro, bienvenida y navegación de toda la app.
@@ -150,7 +151,9 @@ struct Raiz: View {
             AjustesView(c: c, alVerGuia: {
                 ruta.removeAll()
                 mostrarGuia = true
-            })
+            }, alVerPrivacidad: { ruta.append(.privacidad) })
+        case .privacidad:
+            PrivacidadView()
         }
     }
 

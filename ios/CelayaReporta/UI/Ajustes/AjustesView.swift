@@ -3,6 +3,7 @@ import SwiftUI
 struct AjustesView: View {
     @Bindable var c: Contenedor
     let alVerGuia: () -> Void
+    let alVerPrivacidad: () -> Void
     @State private var confirmarBorrado = false
     @State private var editarContacto = false
     @State private var contacto = Contacto()
@@ -49,24 +50,21 @@ struct AjustesView: View {
                     TituloSeccion("Ayuda y privacidad")
                     Tarjeta(relleno: 6) {
                         FilaAccion("Ver la guía otra vez", subtitulo: "Te señalamos cada botón", icono: "questionmark.circle", accion: alVerGuia)
-                        FilaAccion("Aviso de privacidad", icono: "hand.raised.fill") {
-                            let base = prefs.ajustes.servidorUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-                            if let u = URL(string: (base.isEmpty ? "https://reporta.ejemplo.mx" : base) + "/privacidad") { abrirURL(u) }
-                        }
+                        FilaAccion("Aviso de privacidad", subtitulo: "Qué datos usamos y para qué", icono: "hand.raised.fill", accion: alVerPrivacidad)
                         FilaAccion("Borrar mis datos", subtitulo: "Desvincula este teléfono de tus reportes", icono: "trash.fill", colorIcono: tema.error) { confirmarBorrado = true }
                     }
 
                     TituloSeccion("Pruebas")
                     Tarjeta {
                         Interruptor(icono: "testtube.2", titulo: "Modo demostración", sub: "Funciona sin servidor, con datos de ejemplo", valor: enlace(\.modoDemo))
-                        CampoTexto("Servidor (ej. http://192.168.1.50:8080)", texto: $url, pista: "Vacío = demostración", teclado: .URL)
+                        CampoTexto("Servidor (ej. http://192.168.1.50:8080)", texto: $url, pista: "Vacío = servidor oficial", teclado: .URL)
                             .padding(.top, 8)
                         BotonSecundario("Guardar servidor", icono: "checkmark") {
                             let limpio = url.trimmingCharacters(in: .whitespaces)
                             prefs.cambiar { $0.servidorUrl = limpio }
                         }
                         .padding(.top, 8)
-                        Text(c.modoDemo ? "Ahora: modo demostración (sin servidor)." : "Ahora: conectado a \(prefs.ajustes.servidorUrl)")
+                        Text(c.modoDemo ? "Ahora: modo demostración (sin servidor)." : "Ahora: conectado a \(c.servidorActual)")
                             .estilo(.bodySmall).foregroundStyle(tema.sobreVariante).padding(.top, 6)
                     }
 

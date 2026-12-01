@@ -57,7 +57,7 @@ import mx.celayareporta.app.ui.guias.abrir
 fun AjustesScreen(
     ajustes: Ajustes,
     contacto: Contacto,
-    urlPrivacidad: String,
+    alVerPrivacidad: () -> Unit,
     alCambiar: (Ajustes) -> Unit,
     alGuardarContacto: (Contacto) -> Unit,
     alBorrarDatos: () -> Unit,
@@ -96,25 +96,31 @@ fun AjustesScreen(
             Seccion("Ayuda y privacidad")
             Tarjeta(relleno = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
                 FilaAccion("Ver la guía otra vez", alPulsar = alVerGuia, icono = Icons.AutoMirrored.Filled.HelpOutline, subtitulo = "Te señalamos cada botón")
-                FilaAccion("Aviso de privacidad", alPulsar = { abrir(ctx, urlPrivacidad) }, icono = Icons.Filled.PrivacyTip)
+                FilaAccion("Aviso de privacidad", alPulsar = alVerPrivacidad, icono = Icons.Filled.PrivacyTip, subtitulo = "Qué datos usamos y para qué")
                 FilaAccion("Borrar mis datos", alPulsar = { confirmarBorrado = true }, icono = Icons.Filled.Delete, colorIcono = MaterialTheme.colorScheme.error, subtitulo = "Desvincula este teléfono de tus reportes")
             }
 
-            if (BuildConfig.DEBUG) {
-                Seccion("Pruebas (solo versión de desarrollo)")
+            run {
+                // Igual que en iOS: para presentar sin internet o apuntar a otro servidor.
+                Seccion("Pruebas")
                 Tarjeta {
                     Interruptor(Icons.Filled.Science, "Modo demostración", "Funciona sin servidor, con datos de ejemplo", ajustes.modoDemo) { alCambiar(ajustes.copy(modoDemo = it)) }
                     var url by remember(ajustes.servidorUrl) { mutableStateOf(ajustes.servidorUrl) }
                     OutlinedTextField(
                         value = url,
                         onValueChange = { url = it },
-                        label = { Text("Servidor (vacío = ${BuildConfig.PUENTE_URL})") },
+                        label = { Text("Servidor (vacío = servidor oficial)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         shape = RoundedCornerShape(14.dp),
                     )
                     TextButton(onClick = { alCambiar(ajustes.copy(servidorUrl = url.trim())) }) { Text("Guardar servidor") }
+                    Text(
+                        if (ajustes.modoDemo) "Ahora: modo demostración (sin servidor)." else "Ahora: conectado a ${ajustes.servidorUrl.ifBlank { BuildConfig.PUENTE_URL }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 

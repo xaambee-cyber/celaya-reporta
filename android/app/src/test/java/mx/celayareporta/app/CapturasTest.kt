@@ -236,7 +236,7 @@ class CapturasTest {
     @Test fun c15_guia_jumapa() = pantalla("15-guia-jumapa") { GuiaDetalle("jumapa", {}) }
 
     @Test fun c16_ajustes() = pantalla("16-ajustes") {
-        AjustesScreen(Ajustes(modoFacil = true, leerEnVoz = true), Contacto(nombre = "Vecina de Celaya", telefono = "461 000 0000"), "https://x/privacidad", {}, {}, {}, {}, {})
+        AjustesScreen(Ajustes(modoFacil = true, leerEnVoz = true), Contacto(nombre = "Vecina de Celaya", telefono = "461 000 0000"), {}, {}, {}, {}, {}, {})
     }
 
     @Test fun c17_inicio_modo_facil_contraste() = pantalla("17-inicio-facil-contraste", modoFacil = true, altoContraste = true) {

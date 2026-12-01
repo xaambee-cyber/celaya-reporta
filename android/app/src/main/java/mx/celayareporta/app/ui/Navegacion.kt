@@ -214,13 +214,14 @@ private fun Rutas(c: Contenedor, ajustes: Ajustes, destino: MutableStateFlow<Str
                         mostrarGuia = true
                     })
                 }
+                composable("privacidad") { mx.celayareporta.app.ui.ajustes.PrivacidadScreen(alVolver = { nav.popBackStack() }) }
                 composable("ajustes") {
                     var contacto by remember { mutableStateOf(Contacto()) }
                     LaunchedEffect(Unit) { contacto = c.contacto() }
                     AjustesScreen(
                         ajustes = ajustes,
                         contacto = contacto,
-                        urlPrivacidad = ajustes.servidorUrl.ifBlank { BuildConfig.PUENTE_URL }.trimEnd('/') + "/privacidad",
+                        alVerPrivacidad = { nav.navigate("privacidad") },
                         alCambiar = { guardar(it) },
                         alGuardarContacto = { nuevo -> alcance.launch { c.guardarContacto(nuevo); contacto = c.contacto() } },
                         alBorrarDatos = {
