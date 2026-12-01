@@ -1,0 +1,314 @@
+[
+ {
+  "archivo": "eval/fotos/bache/01.jpg",
+  "esperado": "bache",
+  "titulo": "File:Pothole on local Road in County Monaghan.jpg",
+  "autor": "Computerfan0",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Pothole_on_local_Road_in_County_Monaghan.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/02.jpg",
+  "esperado": "bache",
+  "titulo": "File:Pothole in Villeray, Montréal.jpg",
+  "autor": "Miguel Tremblay",
+  "licencia": "Public domain",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Pothole_in_Villeray,_Montr%C3%A9al.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/04.jpg",
+  "esperado": "bache",
+  "titulo": "File:Pothole Big.jpg",
+  "autor": "Uncl3dad",
+  "licencia": "Public domain",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Pothole_Big.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/05.jpg",
+  "esperado": "bache",
+  "titulo": "File:A pothole in Dilova Street in Kyiv.jpg",
+  "autor": "Роман Рябенко",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:A_pothole_in_Dilova_Street_in_Kyiv.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/06.jpg",
+  "esperado": "bache",
+  "titulo": "File:Potholes in Bengaluru road.jpg",
+  "autor": "Mallikarjunasj",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Potholes_in_Bengaluru_road.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/07.jpg",
+  "esperado": "bache",
+  "titulo": "File:Potholes - at the junction of Philip Lane N15 and Mount Pleasant Road N17.jpg",
+  "autor": "Alan Stanton",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Potholes_-_at_the_junction_of_Philip_Lane_N15_and_Mount_Pleasant_Road_N17.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/09.jpg",
+  "esperado": "bache",
+  "titulo": "File:Road in Nairobi, Kenya with large pothole Aug 10, 2025 04-27-36 PM.jpeg",
+  "autor": "Brihaspati",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Road_in_Nairobi,_Kenya_with_large_pothole_Aug_10,_2025_04-27-36_PM.jpeg"
+ },
+ {
+  "archivo": "eval/fotos/bache/10.jpg",
+  "esperado": "bache",
+  "titulo": "File:Pothole in an asphalt pavement.jpg",
+  "autor": "Frankie Fouganthin",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Pothole_in_an_asphalt_pavement.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/11.jpg",
+  "esperado": "bache",
+  "titulo": "File:Potholes in a road in Gaborone.jpg",
+  "autor": "Chandapiwa Malema",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Potholes_in_a_road_in_Gaborone.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/12.jpg",
+  "esperado": "bache",
+  "titulo": "File:Pothole in Potomac after rain.jpg",
+  "autor": "Ser Amantio di Nicolao",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Pothole_in_Potomac_after_rain.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/13.jpg",
+  "esperado": "bache",
+  "titulo": "File:Nasty pothole in the middle of Virginia Avenue.jpg",
+  "autor": "Ser Amantio di Nicolao",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Nasty_pothole_in_the_middle_of_Virginia_Avenue.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/15.jpg",
+  "esperado": "bache",
+  "titulo": "File:A photo of a pothole 2021-07-11.jpg",
+  "autor": "Thomas Booker (CoderThomasB)",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:A_photo_of_a_pothole_2021-07-11.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/16.jpg",
+  "esperado": "bache",
+  "titulo": "File:A Pothole Is Decorated - Mid-City New Orleans.jpg",
+  "autor": "Bart Everson",
+  "licencia": "CC BY 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:A_Pothole_Is_Decorated_-_Mid-City_New_Orleans.jpg"
+ },
+ {
+  "archivo": "eval/fotos/bache/17.jpg",
+  "esperado": "bache",
+  "titulo": "File:Bielsko-Biała, ulica Widok - uszkodzona dziurawa droga 01.jpg",
+  "autor": "Kamil Czaiński",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Bielsko-Bia%C5%82a,_ulica_Widok_-_uszkodzona_dziurawa_droga_01.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/02.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen Tree in Dormer Place, Leamington Spa (1).jpg",
+  "autor": "Vauxford",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_Tree_in_Dormer_Place,_Leamington_Spa_(1).jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/03.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen tree, Balcombe Road, Crawley - geograph.org.uk - 3719094.jpg",
+  "autor": "Robin Webster",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_tree,_Balcombe_Road,_Crawley_-_geograph.org.uk_-_3719094.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/04.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen tree blocking the path, by the Esk - geograph.org.uk - 1333466.jpg",
+  "autor": "Nigel Chadwick",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_tree_blocking_the_path,_by_the_Esk_-_geograph.org.uk_-_1333466.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/05.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen tree near the canal at Kirkstall - geograph.org.uk - 7410400.jpg",
+  "autor": "Stephen Craven",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_tree_near_the_canal_at_Kirkstall_-_geograph.org.uk_-_7410400.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/08.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Moscow, Donskaya Street, fallen tree June 2022 02.jpg",
+  "autor": "Retired electrician",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Moscow,_Donskaya_Street,_fallen_tree_June_2022_02.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/09.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Moscow, Donskaya Street, fallen tree June 2022 01.jpg",
+  "autor": "Retired electrician",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Moscow,_Donskaya_Street,_fallen_tree_June_2022_01.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/10.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Tree fallen down at waterfront, Dnipro.jpg",
+  "autor": "VKras",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Tree_fallen_down_at_waterfront,_Dnipro.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/12.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:A fallen tree? (24990252408).jpg",
+  "autor": "Enoch Leung",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:A_fallen_tree%3F_(24990252408).jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/13.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen Tree in Dormer Place, Leamington Spa.jpg",
+  "autor": "Vauxford",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_Tree_in_Dormer_Place,_Leamington_Spa.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/14.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen tree in Jyväskylä.jpg",
+  "autor": "Tiia Monto",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_tree_in_Jyv%C3%A4skyl%C3%A4.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/15.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen Tree in Dormer Place, Leamington Spa (2).jpg",
+  "autor": "Vauxford",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_Tree_in_Dormer_Place,_Leamington_Spa_(2).jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/16.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen Tree Abbotts Road June 2004 - geograph.org.uk - 941694.jpg",
+  "autor": "Steve Kentfield",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_Tree_Abbotts_Road_June_2004_-_geograph.org.uk_-_941694.jpg"
+ },
+ {
+  "archivo": "eval/fotos/arbol_caido/17.jpg",
+  "esperado": "arbol_caido",
+  "titulo": "File:Fallen tree Hupisaaret Oulu 20190623.jpg",
+  "autor": "Estormiz",
+  "licencia": "CC0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Fallen_tree_Hupisaaret_Oulu_20190623.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/04.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal dumping of rubbish - geograph.org.uk - 8039864.jpg",
+  "autor": "Bill Kasman",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_dumping_of_rubbish_-_geograph.org.uk_-_8039864.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/05.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal dumping at Foxbar - geograph.org.uk - 214954.jpg",
+  "autor": "John Allan",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_dumping_at_Foxbar_-_geograph.org.uk_-_214954.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/06.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal dumping of rubbish - geograph.org.uk - 8039866.jpg",
+  "autor": "Bill Kasman",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_dumping_of_rubbish_-_geograph.org.uk_-_8039866.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/07.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal Dumping Near Ardyne Point - geograph.org.uk - 1917556.jpg",
+  "autor": "James T M Towill",
+  "licencia": "CC BY-SA 2.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_Dumping_Near_Ardyne_Point_-_geograph.org.uk_-_1917556.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/09.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal dumping of rubbish at Keralup, Western Australia, September 2026 03.jpg",
+  "autor": "Calistemon",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_dumping_of_rubbish_at_Keralup,_Western_Australia,_September_2026_03.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/15.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal rubbish dumping.jpg",
+  "autor": "Maksym Kozlenko",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_rubbish_dumping.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/16.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal waste dumping in Parco del Roccolo - Canegrate, Lombardy, Italy - 2021-04-22.jpg",
+  "autor": "Mænsard vokser",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_waste_dumping_in_Parco_del_Roccolo_-_Canegrate,_Lombardy,_Italy_-_2021-04-22.jpg"
+ },
+ {
+  "archivo": "eval/fotos/basura_via_publica/18.jpg",
+  "esperado": "basura_via_publica",
+  "titulo": "File:Illegal mineral wool dumping in Parco del Roccolo - Canegrate, Lombardy, Italy - 2021-05-02.jpg",
+  "autor": "Mænsard vokser",
+  "licencia": "CC BY-SA 4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Illegal_mineral_wool_dumping_in_Parco_del_Roccolo_-_Canegrate,_Lombardy,_Italy_-_2021-05-02.jpg"
+ },
+ {
+  "archivo": "eval/fotos/animal_muerto/03.jpg",
+  "esperado": "animal_muerto",
+  "titulo": "File:Vultures eat dead dog in Hohoe 1.JPG",
+  "autor": "Veennema",
+  "licencia": "CC BY-SA 3.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Vultures_eat_dead_dog_in_Hohoe_1.JPG"
+ },
+ {
+  "archivo": "eval/fotos/animal_muerto/04.jpg",
+  "esperado": "animal_muerto",
+  "titulo": "File:Vultures eat dead dog in Hohoe 2.JPG",
+  "autor": "Veennema",
+  "licencia": "CC BY-SA 3.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Vultures_eat_dead_dog_in_Hohoe_2.JPG"
+ },
+ {
+  "archivo": "eval/fotos/animal_muerto/05.jpg",
+  "esperado": "animal_muerto",
+  "titulo": "File:DOG LIES DEAD ON MAJOR TRUCKING ROAD, ROUTE 101 - NARA - 542954.jpg",
+  "autor": "Tomas Sennett",
+  "licencia": "Public domain",
+  "fuente": "https://commons.wikimedia.org/wiki/File:DOG_LIES_DEAD_ON_MAJOR_TRUCKING_ROAD,_ROUTE_101_-_NARA_-_542954.jpg"
+ },
+ {
+  "archivo": "eval/fotos/animal_muerto/06.jpg",
+  "esperado": "animal_muerto",
+  "titulo": "File:Deaddogroute101.jpg",
+  "autor": "Environmental Protection Agency",
+  "licencia": "Public domain",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Deaddogroute101.jpg"
+ }
+]
