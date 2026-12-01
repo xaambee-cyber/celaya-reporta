@@ -66,14 +66,22 @@ ${foto ? `<div class="c"><div class="k">Foto del vecino (rostros y placas difumi
   });
 
   app.get("/privacidad", async (_req, res) => {
-    const cuerpo = `<header><b>Aviso de privacidad simplificado</b><span>Celaya Reporta</span></header><main><div class="c">
-<p><b>Qué datos usamos.</b> La foto que tomas (con rostros y placas difuminados en tu teléfono), la ubicación del problema, la descripción y, si decides darlos, tu nombre, domicilio, teléfono y correo.</p>
-<p><b>Para qué.</b> Solo para registrar tu reporte en el Sistema de Atención Ciudadana (SIAC) del Municipio de Celaya, que la cuadrilla llegue al lugar y avisarte el estatus.</p>
-<p><b>Qué NO guardamos.</b> Tu nombre, teléfono y correo no se guardan en nuestro servidor: viajan cifrados al SIAC y se borran en cuanto hay folio. La IA nunca recibe tus datos de contacto.</p>
-<p><b>Fotos.</b> Se conservan ${ctx.cfg.EVIDENCIAS_DIAS} días para que la cuadrilla las consulte y después se borran.</p>
-<p><b>Tus derechos.</b> Puedes borrar tus datos desde la app (Ajustes → Borrar mis datos). Los reportes ya registrados en el SIAC pertenecen al municipio.</p>
-<p><b>Marco legal.</b> Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (DOF 20-mar-2025) y Ley de Protección de Datos Personales en Posesión de Sujetos Obligados para el Estado de Guanajuato. Texto propuesto para que el municipio lo revise y adopte.</p>
-</div></main>`;
+    // Mismo texto que la pantalla de privacidad de las apps (PrivacidadScreen.kt / PrivacidadView.swift).
+    const secciones: [string, string[]][] = [
+      ["Quién es el responsable", ["El Municipio de Celaya, Guanajuato, a través de la dependencia que opere el Sistema de Atención Ciudadana (SIAC), es responsable del tratamiento de los datos que se registran con esta app."]],
+      ["Qué datos usamos", ["La foto del problema. Antes de salir del teléfono se difuminan los rostros y las placas.", "La ubicación del problema y la descripción que escribes o dictas.", "Solo si tú lo decides: nombre, domicilio, teléfono y correo.", "Un identificador técnico del teléfono para que solo tú veas tus reportes. No pedimos CURP, INE ni ningún documento."]],
+      ["Para qué", ["Registrar tu reporte en el SIAC y enviarlo a la dependencia que corresponde.", "Que la cuadrilla llegue al punto exacto y vea la foto.", "Avisarte cómo va tu reporte y preguntarte, al final, cómo te atendieron.", "Con datos sin nombre, sacar estadísticas para mejorar los servicios."]],
+      ["Inteligencia artificial", ["La foto y la descripción se envían a un servicio de inteligencia artificial (Google Gemini) solo para saber qué problema es y a quién le toca. Nunca recibe tus datos de contacto.", "La IA propone y tú decides: puedes cambiar cualquier dato antes de enviar."]],
+      ["Con quién se comparte", ["Solo con el SIAC del Municipio de Celaya. No se venden ni se ceden a nadie más. La página que abre la cuadrilla muestra la foto y el lugar, sin tus datos."]],
+      ["Cuánto tiempo", ["Tus datos de contacto se borran del servidor en cuanto el SIAC da el folio.", `Las fotos se borran a los ${ctx.cfg.EVIDENCIAS_DIAS} días.`, "El reporte registrado en el SIAC se conserva según las reglas del municipio."]],
+      ["Tus derechos", ["Puedes pedir acceso, corrección, cancelación u oposición (derechos ARCO) ante la Unidad de Transparencia del Municipio de Celaya.", "Desde Ajustes → Borrar mis datos desvinculas este teléfono de tus reportes y se borran tus fotos."]],
+      ["Fundamento", ["Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (DOF 20-mar-2025) y Ley de Protección de Datos Personales en Posesión de Sujetos Obligados para el Estado de Guanajuato.", "Si este aviso cambia, te lo diremos en la app."]],
+    ];
+    const cuerpo = `<header><b>Aviso de privacidad</b><span>Celaya Reporta · versión 1.0, diciembre de 2026</span></header><main>
+<div class="c"><b>En corto.</b> Usamos lo mínimo para que tu reporte llegue a quien lo arregla. Tus datos de contacto son opcionales, viajan cifrados y se borran en cuanto hay folio.</div>
+${secciones.map(([t, ps]) => `<div class="c"><div class="k">${escaparHtml(t)}</div>${ps.map((x) => `<p>${escaparHtml(x)}</p>`).join("")}</div>`).join("")}
+<div class="c" style="color:#6F6A6C;font-size:14px">Texto propuesto por el equipo de Celaya Reporta para que el municipio lo revise y lo adopte.</div>
+</main>`;
     return res.type("text/html; charset=utf-8").header("Content-Security-Policy", CSP).send(pagina("Aviso de privacidad", cuerpo));
   });
 

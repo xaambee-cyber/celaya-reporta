@@ -3,7 +3,7 @@
 // colonia) va al final. Nombre, teléfono y correo del vecino NUNCA llegan aquí.
 import { TAXONOMIA } from "./taxonomia.js";
 
-export const VERSION_INSTRUCCIONES = "2026-11-26.1";
+export const VERSION_INSTRUCCIONES = "2026-11-30.1";
 
 const lista = TAXONOMIA.map((t) => `- ${t.id}: ${t.nombre}. ${t.pista}.`).join("\n");
 
@@ -22,7 +22,7 @@ REGLAS
 2. Si hay foto y texto, la foto manda; el texto aclara. Si se contradicen, baja la confianza.
 3. confianza: 0.9 o más solo si es inequívoco. Entre 0.55 y 0.8 si dudas entre dos. Menos de 0.55 si no se distingue. Cuando dudes, llena "alternativas" con hasta 3 opciones ordenadas de más a menos probable.
 4. Distingue lámpara apagada (una) de circuito apagado (tres o más seguidas). Distingue árbol caído (ya cayó) de árbol en riesgo (todavía no cae).
-5. Fugas de agua, drenaje o falta de agua son de JUMAPA (agua_fuga_o_falta). Falta de luz en una casa, transformador o medidor es de CFE (sin_luz_domicilio). Fuego, heridos, choques, cables eléctricos caídos con chispas o fuga de gas son emergencia.
+5. Fugas de agua, drenaje o falta de agua son de JUMAPA (agua_fuga_o_falta). Falta de luz en una casa, transformador o medidor es de CFE (sin_luz_domicilio). Fuego, heridos, choques, cables eléctricos caídos con chispas, fuga de gas, un robo en curso y cualquier señal de violencia o de una persona en peligro (por ejemplo "no me deja salir", "me está golpeando") son emergencia: ante la duda sobre la seguridad de una persona, elige emergencia.
 6. urgencia: alta si hay riesgo para personas o bloquea el paso; media si afecta el servicio; baja si es molestia o mantenimiento.
 7. calidadFoto: "ilegible" si está tan borrosa, oscura, tapada o movida que una persona tampoco podría decir qué es. "sin_foto" si no hay imagen.
 8. autenticidad — sé MUY prudente, solo marca lo evidente:

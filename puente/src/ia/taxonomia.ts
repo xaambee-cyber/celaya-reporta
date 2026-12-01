@@ -63,7 +63,7 @@ export const TAXONOMIA: Incidencia[] = [
   // ── Fuera del SIAC
   { id: "agua_fuga_o_falta", nombre: "Fuga, falta de agua o drenaje", grupo: "Fuera del municipio", pista: "fuga de agua, coladera, drenaje tapado o sin servicio de agua (lo atiende JUMAPA)", canal: "jumapa", areaClave: null, servicioClave: null, urgenciaBase: "media", plazoDias: null },
   { id: "sin_luz_domicilio", nombre: "Se fue la luz en casa o la colonia", grupo: "Fuera del municipio", pista: "falla del servicio eléctrico domiciliario, transformador o medidor (lo atiende CFE)", canal: "cfe", areaClave: null, servicioClave: null, urgenciaBase: "media", plazoDias: null },
-  { id: "emergencia", nombre: "Emergencia", grupo: "Fuera del municipio", pista: "incendio, persona herida, choque, cable eléctrico caído con chispas, fuga de gas: riesgo de vida", canal: "emergencia", areaClave: null, servicioClave: null, urgenciaBase: "alta", plazoDias: null },
+  { id: "emergencia", nombre: "Emergencia", grupo: "Fuera del municipio", pista: "incendio, persona herida o desmayada, choque, cable eléctrico caído con chispas, fuga de gas, robo en curso, violencia o alguien que no puede salir o pide ayuda: riesgo de vida o seguridad", canal: "emergencia", areaClave: null, servicioClave: null, urgenciaBase: "alta", plazoDias: null },
 ];
 
 /** Valores especiales que también puede responder la IA. */

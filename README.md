@@ -14,20 +14,16 @@ celaya-reporta/
 └── docker-compose.yml      ← servidor + PostgreSQL en un comando
 ```
 
-## Probarlo en 3 pasos
+## Probarlo
 
-Detalle completo en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+**Todo lo que se entrega y cómo instalarlo: [docs/ENTREGA.md](docs/ENTREGA.md).**
 
-1. **Servidor** (no necesita llaves: SIAC e IA simulados)
-   ```
-   cd puente
-   npm install
-   npm run dev
-   ```
-2. **App**: instala `docs/apk/celaya-reporta-debug.apk` en un Android y conéctalo por USB.
-3. **Unirlos por el cable**: `adb reverse tcp:8080 tcp:8080`
-
-Sin servidor también funciona: en la app, Ajustes → Pruebas → **Modo demostración**.
+- **App Android:** instala `CelayaReporta.apk`. Ya viene conectada al servidor en línea
+  (https://celaya-reporta.72-60-117-132.sslip.io), con Gemini y el SIAC real de pruebas.
+- **Centro de mando:** https://celaya-reporta.72-60-117-132.sslip.io/centro (clave en el correo de entrega).
+- **Servidor en tu PC** (no necesita llaves: SIAC e IA simulados): `cd puente && npm install && npm run dev`.
+  Detalle en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+- Sin internet: en la app, Ajustes → Pruebas → **Modo demostración**.
 
 ## Lo que hace
 
@@ -43,7 +39,15 @@ Sin servidor también funciona: en la app, Ajustes → Pruebas → **Modo demost
 | Sin señal | El reporte se guarda y se analiza cuando vuelve el internet |
 | Lo que no es del municipio | Guías de JUMAPA, CFE y 911 con números y ligas oficiales |
 
-## Estado (26-nov-2026)
+## Estado (30-nov-2026)
+- **Servidor en línea** en el VPS del equipo (Docker + Traefik + HTTPS), con Gemini y el **SIAC real de
+  pruebas**: primer folio real el 30-nov-2026. Envíos marcados "PRUEBA TECNICA - NO ATENDER".
+- **Centro de mando** (`/centro`): mapa en vivo, fila de atención por reglas fijas, dependencias, calidad
+  de la IA y actividad.
+- **Precisión medida** con Gemini en casos de texto, voz, trampas y fotos reales: [docs/MEDICION.md](docs/MEDICION.md).
+- **Aviso de privacidad** dentro de las dos apps.
+
+### Antes (26-nov-2026)
 - **Servidor puente**: completo. 48 pruebas automáticas. SIAC e IA simulados o reales por configuración.
 - **App Android**: completa (Kotlin + Compose). 33 pruebas (lógica, cliente firmado y 23 capturas de pantalla
   en `docs/capturas/`). APK de pruebas en `docs/apk/` (no se sube a git).

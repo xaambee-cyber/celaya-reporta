@@ -14,6 +14,7 @@
     "siac-simulado": "tsx src/siac/simulado-servidor.ts",
     "importar-osm": "tsx scripts/importar-osm.ts",
     "medir": "tsx --env-file-if-exists=.env eval/medir.ts",
+    "extremo": "tsx eval/extremo.ts",
     "migrar": "tsx src/db/migrar.ts"
   },
   "dependencies": {
