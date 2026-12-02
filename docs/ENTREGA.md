@@ -18,7 +18,7 @@ el vecino ve cómo avanza hasta que se resuelve. Para el municipio, un **centro 
 | Pilar | Qué entregamos |
 |---|---|
 | **Multiplataforma** | Dos apps **nativas** con las mismas pantallas y funciones: Android (Kotlin + Jetpack Compose) e iOS (Swift + SwiftUI, con el estilo de vidrio de iOS 26). |
-| **Integración con la API municipal** | Conectadas al SIAC real (`td.celaya.biz:9095`): catálogos sincronizados, registro con folio real y consulta de estatus. El SIAC no recibe foto ni coordenadas, así que la petición lleva una liga a la foto y al mapa (autorizado por el municipio). |
+| **Integración con la API municipal** | Conectadas al SIAC real: registro y estatus por el **HTTPS oficial** (`hackaton2026.celaya.gob.mx`, cifrado) y catálogos completos de `td.celaya.biz:9095`: catálogos sincronizados, registro con folio real y consulta de estatus. El SIAC no recibe foto ni coordenadas, así que la petición lleva una liga a la foto y al mapa (autorizado por el municipio). |
 | **Clasificación con IA** | Foto y/o texto/voz → Gemini elige el **servicio exacto del catálogo** (no solo el área), la urgencia y explica por qué. GPS → calle, número, entre calles y colonia sin teclear. El vecino no elige nada; si quiere, corrige. |
 | **Seguimiento** | Recibido → En proceso → Resuelto, con la línea de tiempo y los comentarios de la cuadrilla que trae el SIAC, avisos en el teléfono, plazo oficial del catálogo y la encuesta de satisfacción del portal. |
 

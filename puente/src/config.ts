@@ -19,6 +19,12 @@ const esquema = z.object({
   /** "simulado" nunca toca el SIAC real. "real" habla con el servicio del municipio. */
   SIAC_MODO: z.enum(["simulado", "real"]).default("simulado"),
   SIAC_URL: z.string().url().default("http://td.celaya.biz:9095/WebService.asmx"),
+  /**
+   * Catálogos completos (24 áreas). El servicio HTTPS del hackathon solo publica 3 áreas
+   * en su catálogo, pero comparte los folios con este: se registra y consulta por HTTPS
+   * y los catálogos se leen de aquí. Vacío = se usa SIAC_URL también para los catálogos.
+   */
+  SIAC_URL_CATALOGOS: z.string().url().optional(),
   SIAC_TIMEOUT_MS: z.coerce.number().int().default(15_000),
   /** Clave de servicio para baches: el catálogo de pruebas no trae ninguna. */
   SIAC_SERVICIO_BACHES: z.string().optional(),

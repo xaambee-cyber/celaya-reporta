@@ -97,22 +97,28 @@ export interface ColoniaCruda {
 export class ClienteSiac {
   readonly simulado: SiacSimulado | null;
   private transporte: Transporte;
+  private transporteCatalogos: Transporte;
 
-  constructor(cfg: Pick<Config, "SIAC_MODO" | "SIAC_URL" | "SIAC_TIMEOUT_MS" | "CATALOGOS_DIR">, transporte?: Transporte) {
+  constructor(cfg: Pick<Config, "SIAC_MODO" | "SIAC_URL" | "SIAC_TIMEOUT_MS" | "CATALOGOS_DIR"> & { SIAC_URL_CATALOGOS?: string }, transporte?: Transporte) {
     if (transporte) {
       this.simulado = null;
       this.transporte = transporte;
+      this.transporteCatalogos = transporte;
     } else if (cfg.SIAC_MODO === "simulado") {
       this.simulado = new SiacSimulado(cfg.CATALOGOS_DIR);
       this.transporte = this.simulado;
+      this.transporteCatalogos = this.simulado;
     } else {
       this.simulado = null;
       this.transporte = new TransporteHttp(cfg.SIAC_URL, cfg.SIAC_TIMEOUT_MS);
+      this.transporteCatalogos = cfg.SIAC_URL_CATALOGOS ? new TransporteHttp(cfg.SIAC_URL_CATALOGOS, cfg.SIAC_TIMEOUT_MS) : this.transporte;
     }
   }
 
   private async llamar(accion: string, operacion: string, xml: string): Promise<unknown> {
-    const respuesta = await this.transporte.enviar(accion, xml);
+    // Los catálogos pueden leerse de otro servicio; registrar y consultar estatus, siempre del principal.
+    const t = accion === ACCIONES.catalogo ? this.transporteCatalogos : this.transporte;
+    const respuesta = await t.enviar(accion, xml);
     return extraerResultado(respuesta, operacion);
   }
 
