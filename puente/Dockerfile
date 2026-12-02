@@ -17,6 +17,11 @@ COPY package.json ./
 COPY datos/siac-catalogos ./datos/siac-catalogos
 COPY datos/osm-celaya.json ./datos/osm-celaya.json
 COPY publico ./publico
+# El HTTPS del municipio no envía su certificado intermedio (GeoTrust TLS RSA CA G1): sin esto Node
+# responde "unable to verify the first certificate". Es un certificado público; si el municipio
+# arregla su cadena, esta línea simplemente deja de hacer falta.
+COPY certs ./certs
+ENV NODE_EXTRA_CA_CERTS=/app/certs/geotrust-tls-rsa-ca-g1.pem
 RUN mkdir -p /app/datos/evidencias && chown -R puente:puente /app/datos
 USER puente
 EXPOSE 8080

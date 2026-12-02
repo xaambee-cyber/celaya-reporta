@@ -47,7 +47,9 @@ export async function describirIncidencia(ctx: Contexto, id: string): Promise<In
     // Si el catálogo no trae plazo, se usa el de la taxonomía o el del portal (10 días hábiles).
     plazoDias: s?.tiempo_dias ?? inc.plazoDias ?? (inc.canal === "siac" ? 10 : null),
     porConfirmar: !!inc.porConfirmar,
-    disponible: inc.canal !== "siac" || clave !== null,
+    // Si el SIAC ya no publica ese servicio en su catálogo (el municipio acotó el del hackathon a
+    // Aseo, Alumbrado y Parques y Jardines), no se ofrece: mejor "a mano" que un folio que rebota.
+    disponible: inc.canal !== "siac" || (clave !== null && s !== undefined),
   };
   cache.set(id, { t: Date.now(), v });
   return v;
