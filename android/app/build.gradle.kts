@@ -55,6 +55,8 @@ android {
         debug {
             buildConfigField("String", "PUENTE_URL", "\"$puenteUrlDebug\"")
             isMinifyEnabled = false
+            // La de depuración también corre en el emulador x86_64 (grabación del video).
+            ndk { abiFilters += listOf("x86_64") }
         }
         release {
             isMinifyEnabled = true

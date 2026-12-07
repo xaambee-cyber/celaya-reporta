@@ -133,8 +133,11 @@ private fun Visor(vm: ReportarViewModel, punto: Punto?, alVolver: () -> Unit, al
     var tomando by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val acc = LocalAccesibilidad.current
+    // Emulador para el video: foto de ejemplo en lugar de la cámara (solo depuración).
+    val fotoGrabacion = remember { Grabacion.foto(ctx) }
 
     LaunchedEffect(Unit) {
+        if (fotoGrabacion != null) return@LaunchedEffect
         val proveedor = proveedorCamara(ctx)
         val preview = Preview.Builder().build().also { it.setSurfaceProvider(vista.surfaceProvider) }
         runCatching {
@@ -147,7 +150,11 @@ private fun Visor(vm: ReportarViewModel, punto: Punto?, alVolver: () -> Unit, al
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(factory = { vista }, modifier = Modifier.fillMaxSize())
+        if (fotoGrabacion != null) {
+            Image(fotoGrabacion.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            AndroidView(factory = { vista }, modifier = Modifier.fillMaxSize())
+        }
         // Marco guía
         Box(Modifier.align(Alignment.Center).fillMaxWidth(0.82f).aspectRatio(0.8f).border(2.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(28.dp)))
 
@@ -181,6 +188,11 @@ private fun Visor(vm: ReportarViewModel, punto: Punto?, alVolver: () -> Unit, al
                         .background(if (tomando) Paleta.Dorado else Color.White)
                         .clickable(enabled = !tomando, role = Role.Button) {
                             tomando = true
+                            if (fotoGrabacion != null) {
+                                tomando = false
+                                vm.procesarFoto(fotoGrabacion.copy(fotoGrabacion.config ?: android.graphics.Bitmap.Config.ARGB_8888, true), 0)
+                                return@clickable
+                            }
                             captura.takePicture(
                                 ContextCompat.getMainExecutor(ctx),
                                 object : ImageCapture.OnImageCapturedCallback() {
