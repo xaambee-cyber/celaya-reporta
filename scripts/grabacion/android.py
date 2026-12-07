@@ -228,7 +228,11 @@ def toma_foto():
         time.sleep(2.2)  # el visor con la ubicación lista
         captura("visor")
         tocar("Tomar foto", antes=0.3)
-        esperar("Analizar y continuar", 40)
+        time.sleep(4)  # «Protegiendo la privacidad…» en pantalla
+    # El emulador de CI no tiene GPU: ML Kit tarda minutos en difuminar. La espera queda
+    # FUERA de la grabación (screenrecord corta a los 180 s) y se sigue en otro clip.
+    esperar("Analizar y continuar", 480)
+    with Grabacion("android_foto2"):
         time.sleep(1.8)
         captura("foto_tomada")
         # el detalle opcional: con la foto sola la IA duda entre "apagada" y "por caer"
@@ -339,14 +343,15 @@ def toma_seguimiento():
         deslizar(1700, 900, 1500)
         time.sleep(2.5)
         captura("detalle")
-    # Modo demostración: un reporte de ejemplo que ya pasó por En proceso y Resuelto
-    sh("shell", "input", "keyevent", "4")
-    sh("shell", "input", "keyevent", "4")
+
+def toma_demo():
+    """Modo demostración: se manda un reporte de ejemplo y avanza solo
+    Recibido → En proceso (1 min) → Resuelto (3 min), sin servidor (RepositorioDemo)."""
     abrir_app()
     buscar_o_xy("Reportar con foto", 40)
     tocar("Ajustes y accesibilidad")
     esperar("Modo fácil")
-    for _ in range(4):
+    for _ in range(6):
         if buscar("Modo demostración"):
             break
         deslizar(1800, 700, 600)
@@ -356,16 +361,38 @@ def toma_seguimiento():
     abrir_app()
     buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
+    tocar("Escribir o dictar")
+    n = esperar("Ej. La lámpara", 20)
+    tocar_xy(n["x"], n["y"])
+    time.sleep(0.5)
+    escribir("la lampara de la esquina no prende desde el lunes", pausa=0.02)
+    sh("shell", "input", "keyevent", "111")
+    time.sleep(1)
+    tocar("Analizar y continuar")
+    esperar("Enviar reporte", 90)
+    time.sleep(1)
+    if not buscar("Enviar reporte"):
+        deslizar(1800, 900, 600)
+    tocar("Enviar reporte")
+    esperar("Ver seguimiento", 90)
+    captura("demo_enviado")
+    log("esperando a que el reporte de ejemplo llegue a Resuelto")
+    time.sleep(200)
+    sh("shell", "input", "keyevent", "4")
+    abrir_app()
+    buscar_o_xy("Reportar con foto", 40)
+    time.sleep(1)
     with Grabacion("android_demo"):
         time.sleep(0.8)
         n = buscar("Ver todos") or buscar("Mis reportes")
         tocar_xy(n["x"], n["y"])
         time.sleep(2.5)
         captura("demo_lista")
-        n = buscar("Resuelto")
+        n = buscar("Resuelto") or buscar("Lámpara") or buscar("Alumbrado")
         if n:
             tocar_xy(n["x"], n["y"])
         time.sleep(3.5)
+        captura("demo_detalle_arriba")
         deslizar(1700, 900, 1500)
         time.sleep(2)
         captura("demo_detalle")
@@ -404,7 +431,7 @@ def main():
         log(f"== toma {t}")
         try:
             gps()
-            {"foto": toma_foto, "accesible": toma_accesible, "seguimiento": toma_seguimiento}[t]()
+            {"foto": toma_foto, "accesible": toma_accesible, "seguimiento": toma_seguimiento, "demo": toma_demo}[t]()
         except Exception as e:  # noqa: BLE001
             log(f"FALLÓ {t}: {e}")
             captura(f"fallo_{t}")
