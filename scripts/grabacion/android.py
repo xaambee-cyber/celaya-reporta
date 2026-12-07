@@ -378,10 +378,10 @@ def toma_demo():
     captura("demo_enviado")
     log("esperando a que el reporte de ejemplo llegue a Resuelto")
     time.sleep(200)
-    sh("shell", "input", "keyevent", "4")
-    abrir_app()
+    # SIN reiniciar la app: el modo demostración guarda sus reportes en memoria
+    tocar("Volver al inicio", 30)
     buscar_o_xy("Reportar con foto", 40)
-    time.sleep(1)
+    time.sleep(1.5)
     with Grabacion("android_demo"):
         time.sleep(0.8)
         n = buscar("Ver todos") or buscar("Mis reportes")
