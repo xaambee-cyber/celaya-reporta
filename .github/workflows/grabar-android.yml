@@ -10,7 +10,7 @@ on:
         default: "foto accesible seguimiento"
       foto:
         description: "Foto de ejemplo para el visor (ruta en el repo)"
-        default: "scripts/grabacion/lampara.jpg"
+        default: "scripts/grabacion/farola.jpg"
 
 jobs:
   grabar:

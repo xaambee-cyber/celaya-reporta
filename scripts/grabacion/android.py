@@ -182,6 +182,13 @@ def toma_foto():
         esperar("Analizar y continuar", 40)
         time.sleep(1.8)
         captura("foto_tomada")
+        # el detalle opcional: con la foto sola la IA duda entre "apagada" y "por caer"
+        tocar("Agrega un detalle (opcional)")
+        time.sleep(0.8)
+        escribir("no prende desde el lunes")
+        time.sleep(0.6)
+        sh("shell", "input", "keyevent", "111")  # cierra el teclado sin salir de la pantalla
+        time.sleep(1.2)
         tocar("Analizar y continuar")
         esperar("Enviar reporte", 60)
         time.sleep(2.5)

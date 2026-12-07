@@ -33,3 +33,7 @@ ios/build-dispositivo/
 ios/Payload/
 *.ipa
 capturas-ios/
+
+# Guion y material del video demostrativo (no va al repositorio)
+video/
+puente/datos/pg-video/
