@@ -1,0 +1,77 @@
+# Graba las pantallas de la app de iPhone para el video demostrativo (simulador de Apple).
+# Se corre a mano desde Actions. Los videos quedan en el artefacto "grabacion-ios".
+name: Grabar iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      pruebas:
+        description: "Recorridos a grabar"
+        default: "test1Texto test2Sumarse"
+
+jobs:
+  grabar:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode y proyecto
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+      - name: Elegir simulador
+        id: sim
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          c = []
+          for rt, devs in d.items():
+              if "iOS" not in rt: continue
+              v = tuple(int(x) for x in rt.split("iOS-")[-1].split("-"))
+              for x in devs:
+                  if x["name"].startswith("iPhone") and "Pro" in x["name"] and "Max" not in x["name"]:
+                      c.append((v, x["name"], x["udid"]))
+          c.sort(); print(c[-1][2])')
+          echo "id=$SIM" >> "$GITHUB_OUTPUT"
+      - name: Compilar para pruebas de interfaz
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild build-for-testing -project CelayaReporta.xcodeproj -scheme Grabacion \
+            -destination "id=${{ steps.sim.outputs.id }}" -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" 2>&1 | tail -20
+      - name: Preparar simulador
+        run: |
+          S=${{ steps.sim.outputs.id }}
+          xcrun simctl boot "$S" || true
+          xcrun simctl bootstatus "$S" -b
+          xcrun simctl status_bar "$S" override --time "7:42" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl location "$S" set 20.52210,-100.81420
+          xcrun simctl install "$S" ios/build/Build/Products/Debug-iphonesimulator/CelayaReporta.app
+          for p in location location-always microphone speech-recognition photos; do xcrun simctl privacy "$S" grant $p mx.celayareporta.app || true; done
+          cd ios && xcodebuild test-without-building -project CelayaReporta.xcodeproj -scheme Grabacion \
+            -destination "id=$S" -derivedDataPath build -only-testing:CelayaReportaUITests/Grabacion/test0Preparar 2>&1 | grep -E "Test Case|error|\*\*" || true
+      - name: Grabar
+        run: |
+          S=${{ steps.sim.outputs.id }}
+          mkdir -p grabacion
+          for t in ${{ inputs.pruebas }}; do
+            xcrun simctl terminate "$S" mx.celayareporta.app || true
+            xcrun simctl io "$S" recordVideo --codec=h264 --force "grabacion/ios_$t.mov" &
+            REC=$!
+            sleep 2
+            (cd ios && xcodebuild test-without-building -project CelayaReporta.xcodeproj -scheme Grabacion \
+              -destination "id=$S" -derivedDataPath build -only-testing:CelayaReportaUITests/Grabacion/$t 2>&1 | grep -E "Test Case|error|XCTAssert|\*\*" || true)
+            sleep 1
+            kill -INT $REC; wait $REC || true
+            xcrun simctl io "$S" screenshot "grabacion/ios_${t}_final.png" || true
+          done
+          ls -la grabacion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grabacion-ios
+          path: grabacion/

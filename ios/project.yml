@@ -42,7 +42,28 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/CelayaReporta.app/CelayaReporta"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  CelayaReportaUITests:
+    # Solo para grabar el video demostrativo (esquema "Grabacion"); no corre en el CI de siempre.
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: CelayaReportaUITests
+    dependencies:
+      - target: CelayaReporta
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: mx.celayareporta.app.grabacion
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CelayaReporta
 schemes:
+  Grabacion:
+    build:
+      targets:
+        CelayaReporta: all
+        CelayaReportaUITests: [test]
+    test:
+      targets:
+        - CelayaReportaUITests
   CelayaReporta:
     build:
       targets:
