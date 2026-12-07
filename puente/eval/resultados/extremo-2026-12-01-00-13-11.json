@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-12-01T00:13:11.161Z",
+  "base": "https://celaya-reporta.72-60-117-132.sslip.io",
+  "total": 1,
+  "conFolio": 1,
+  "aciertos": 1,
+  "msClasificarMediana": 1585,
+  "msHastaFolioMediana": 684,
+  "filas": [
+    {
+      "caso": "La lámpara del poste de enfrente no prende desde hace tres días y está muy oscuro",
+      "esperado": "lampara_apagada",
+      "obtenido": "lampara_apagada",
+      "acierto": true,
+      "msClasificar": 1585,
+      "msEnviar": 684,
+      "msHastaFolio": 684,
+      "folio": "64771",
+      "estatus": "Recibido",
+      "calle": "Atrio de San Francisco",
+      "colonia": "ZONA CENTRO"
+    }
+  ]
+}

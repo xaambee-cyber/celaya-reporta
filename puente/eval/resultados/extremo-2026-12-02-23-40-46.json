@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-12-02T23:40:46.701Z",
+  "base": "https://celaya-reporta.72-60-117-132.sslip.io",
+  "total": 2,
+  "conFolio": 0,
+  "sumados": 0,
+  "aciertos": 2,
+  "msClasificarMediana": 1488,
+  "msHastaFolioMediana": null,
+  "filas": [
+    {
+      "caso": "La lámpara del poste de enfrente no prende desde hace tres días y está muy oscuro",
+      "esperado": "lampara_apagada",
+      "obtenido": "lampara_apagada",
+      "acierto": true,
+      "msClasificar": 1488,
+      "msEnviar": 523,
+      "msHastaFolio": null,
+      "folio": null,
+      "estatus": "Verificando con el municipio",
+      "calle": "Calle Francisco I. Madero",
+      "colonia": "ZONA CENTRO"
+    },
+    {
+      "caso": "Hay basura y escombro tirado en la banqueta, ya tiene una semana",
+      "esperado": "basura_via_publica",
+      "obtenido": "basura_via_publica",
+      "acierto": true,
+      "msClasificar": 1227,
+      "msEnviar": 338,
+      "msHastaFolio": null,
+      "folio": null,
+      "estatus": "Verificando con el municipio",
+      "calle": "Calle Primera Privada De Américas",
+      "colonia": "BARRIO DE SAN ANTONIO"
+    }
+  ]
+}

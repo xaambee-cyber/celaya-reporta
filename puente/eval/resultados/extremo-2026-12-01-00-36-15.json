@@ -1,0 +1,25 @@
+{
+  "fecha": "2026-12-01T00:36:15.379Z",
+  "base": "http://localhost:8080",
+  "total": 1,
+  "conFolio": 1,
+  "sumados": 0,
+  "aciertos": 1,
+  "msClasificarMediana": 1363,
+  "msHastaFolioMediana": 145,
+  "filas": [
+    {
+      "caso": "La lámpara del poste de enfrente no prende desde hace tres días y está muy oscuro",
+      "esperado": "lampara_apagada",
+      "obtenido": "lampara_apagada",
+      "acierto": true,
+      "msClasificar": 1363,
+      "msEnviar": 145,
+      "msHastaFolio": 145,
+      "folio": "90001",
+      "estatus": "Recibido",
+      "calle": "Calle Francisco I. Madero",
+      "colonia": "ZONA CENTRO"
+    }
+  ]
+}

@@ -54,6 +54,15 @@ def nodos():
         x0, y0, x1, y1 = map(int, b)
         out.append({"t": n.get("text", ""), "d": n.get("content-desc", ""), "c": n.get("clickable") == "true",
                     "x": (x0 + x1) // 2, "y": (y0 + y1) // 2, "b": (x0, y0, x1, y1)})
+    # el emulador sin GPU a veces congela el launcher y Android tapa todo con "isn't responding":
+    # se contesta "Wait" y quien llamó vuelve a intentar con la pantalla limpia
+    if any("isn't responding" in n["t"] or "no responde" in n["t"] for n in out):
+        esperar_n = next((n for n in out if n["t"] in ("Wait", "Esperar")), None)
+        if esperar_n:
+            log("diálogo de ANR: toco Wait")
+            sh("shell", "input", "tap", str(esperar_n["x"]), str(esperar_n["y"]))
+            time.sleep(1.0)
+        return []
     return out
 
 
@@ -371,6 +380,9 @@ def main():
     log("instalando")
     sh("install", "-r", "-g", APK, check=True, timeout=300)
     sh("shell", "settings", "put", "system", "show_touches", "1")
+    # sin diálogos de "la app no responde" encima de la grabación
+    sh("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    sh("shell", "settings", "put", "global", "anr_show_background", "0")
     sh("shell", "settings", "put", "global", "window_animation_scale", "1")
     # barra de estado limpia: modo demostración del sistema (12:00, batería llena, wifi lleno)
     sh("shell", "settings", "put", "global", "sysui_demo_allowed", "1")
