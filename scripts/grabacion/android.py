@@ -77,7 +77,7 @@ def esperar(texto, t=20, exacto=False):
 
 
 def tocar(texto, t=20, exacto=False, antes=0.5):
-    n = esperar(texto, t, exacto)
+    n = buscar_o_xy(texto, t) if texto in XY else esperar(texto, t, exacto)
     time.sleep(antes)
     log(f"toco «{texto}» en {n['x']},{n['y']}")
     # un toque con duración, para que el indicador de toques se vea
@@ -142,39 +142,79 @@ def gps():
     sh("emu", "geo", "fix", str(GPS[1]), str(GPS[0]))
 
 
+# Pantallas con animación infinita (bienvenida, inicio) a veces no dejan volcar la jerarquía
+# ("null root node"): ahí se toca por coordenadas fijas del Pixel 7 (1080 × 2400), medidas en capturas.
+XY = {
+    "Saltar": (960, 210),             # bienvenida, arriba a la derecha
+    "Reportar con foto": (585, 1260),  # tarjeta principal del inicio
+    "Escribir o dictar": (585, 1437),  # debajo, 67 dp más abajo
+    "Ajustes y accesibilidad": (996, 231),  # engrane arriba a la derecha
+}
+
+
+def buscar_o_xy(texto, t=20):
+    """Busca por texto; si la jerarquía no se deja leer en todo ese tiempo, regresa la coordenada fija."""
+    fin = time.time() + t
+    vacios = 0
+    while time.time() < fin:
+        ns = nodos()
+        if not ns:
+            vacios += 1
+        for n in ns:
+            for v in (n["t"], n["d"]):
+                if v and texto.lower() in v.lower():
+                    return n
+        if vacios >= 6 and texto in XY:
+            x, y = XY[texto]
+            log(f"sin jerarquía: «{texto}» por coordenada {x},{y}")
+            return {"x": x, "y": y, "t": texto, "d": ""}
+        time.sleep(0.4)
+    captura("no_encontre_" + re.sub(r"\W+", "_", texto)[:30])
+    raise RuntimeError(f"no apareció: {texto}")
+
+
 def pasar_bienvenida():
     """Primera vez: bienvenida y guía de botones. Se salta todo hasta el inicio limpio."""
-    fin = time.time() + 60
+    time.sleep(5)  # la intro del logo
+    fin = time.time() + 90
+    vacios = 0
     while time.time() < fin:
-        if buscar("Saltar", exacto=True):
-            tocar("Saltar", exacto=True, antes=0.2)
-            time.sleep(1)
+        ns = nodos()
+        textos = [v for n in ns for v in (n["t"], n["d"]) if v]
+        if not ns:
+            vacios += 1
+            if vacios % 5 == 0:  # bienvenida animada: "Saltar" por coordenada
+                tocar_xy(*XY["Saltar"])
+                log("bienvenida sin jerarquía: toco Saltar por coordenada")
+            time.sleep(0.8)
             continue
-        for b in ("Entendido", "Terminar", "Listo", "Omitir"):
-            if buscar(b, exacto=True):
-                tocar(b, exacto=True, antes=0.2)
-                time.sleep(1)
+        hecho = False
+        for b in ("Saltar guía", "Entendido", "Terminar", "Listo", "Omitir", "Saltar"):
+            if any(b.lower() in v.lower() for v in textos):
+                tocar(b, antes=0.2)
+                time.sleep(1.2)
+                hecho = True
                 break
-        else:
-            if buscar("Reportar con foto"):
-                time.sleep(1.5)
-                if not any(buscar(b, exacto=True) for b in ("Saltar", "Entendido", "Siguiente")):
-                    return
-            elif buscar("Siguiente", exacto=True):
-                tocar("Siguiente", exacto=True, antes=0.2)
-            time.sleep(1)
+        if hecho:
+            continue
+        if any("Reportar con foto" in v for v in textos):
+            return
+        if any(v == "Siguiente" for v in textos):
+            tocar("Siguiente", exacto=True, antes=0.2)
+        time.sleep(1)
     captura("bienvenida_atorada")
 
 
 def toma_foto():
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
     abrir_app()  # de nuevo, para que la grabación empiece con la intro del logo
     with Grabacion("android_foto"):
-        esperar("Reportar con foto", 30)
+        n = buscar_o_xy("Reportar con foto", 30)
         time.sleep(1.6)
-        tocar("Reportar con foto")
+        log("toco «Reportar con foto»")
+        tocar_xy(n["x"], n["y"])
         esperar("Tomar foto", 20)
         time.sleep(2.2)  # el visor con la ubicación lista
         captura("visor")
@@ -210,7 +250,7 @@ def toma_foto():
 
 def toma_accesible():
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
     with Grabacion("android_ajustes"):
         time.sleep(0.8)
@@ -232,7 +272,7 @@ def toma_accesible():
         tocar("Modo fácil", antes=0.1)
         time.sleep(1.0)
     sh("shell", "input", "keyevent", "4")
-    esperar("Reportar con foto")
+    buscar_o_xy("Reportar con foto")
     time.sleep(1)
     with Grabacion("android_fuga"):
         time.sleep(0.6)
@@ -249,7 +289,7 @@ def toma_accesible():
     sh("shell", "input", "keyevent", "4")
     time.sleep(1)
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
     sh("shell", "cmd", "connectivity", "airplane-mode", "enable")
     time.sleep(2)
@@ -275,7 +315,7 @@ def toma_accesible():
 
 def toma_seguimiento():
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
     with Grabacion("android_seguimiento"):
         time.sleep(0.8)
@@ -294,7 +334,7 @@ def toma_seguimiento():
     sh("shell", "input", "keyevent", "4")
     sh("shell", "input", "keyevent", "4")
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     tocar("Ajustes y accesibilidad")
     esperar("Modo fácil")
     for _ in range(4):
@@ -305,7 +345,7 @@ def toma_seguimiento():
     tocar("Modo demostración")
     time.sleep(1.5)
     abrir_app()
-    esperar("Reportar con foto", 40)
+    buscar_o_xy("Reportar con foto", 40)
     time.sleep(1)
     with Grabacion("android_demo"):
         time.sleep(0.8)

@@ -106,6 +106,17 @@ async function hasta(expr, ms = 30000) {
   while (Date.now() < fin) { if (await js(expr)) return true; await espera(150); }
   return false;
 }
+async function desplaza(sel, dy, ms = 1600) {
+  const b = await caja(sel);
+  if (b) await mover(b.x, b.y, 500);
+  await js(`document.querySelector(${JSON.stringify(sel)}).scrollBy({ top: ${dy}, behavior: 'smooth' })`);
+  await espera(ms);
+}
+async function recentrar() {
+  await js(`window.scrollTo(0, 0)`);
+  await clicEn("#zCentro", 700);
+  await espera(900);
+}
 async function rueda(x, y, dy, pasos = 12, ms = 1400) {
   await mover(x, y, 400);
   for (let i = 0; i < pasos; i++) { await cdp("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: 0, deltaY: dy / pasos }); await espera(ms / pasos); }
@@ -175,6 +186,7 @@ await grabar("centro", 1920, 1080, async (marca) => {
   const hijo = spawn(process.execPath, ["--import", "tsx", "eval/reporte-vivo.ts", BASE, "../scripts/grabacion/farola.jpg"], { cwd: resolve("puente"), stdio: ["ignore", "pipe", "inherit"], shell: false });
   let salida = "";
   hijo.stdout.on("data", (d) => (salida += d));
+  const terminoHijo = new Promise((r) => hijo.on("exit", r)); // se escucha YA: puede terminar antes de que lo esperemos
   await mover(m.l + m.w * 0.5, m.t + m.h * 0.5, 1200);
   if (!(await hasta(`!!document.querySelector('#avisos .aviso')`, 45000))) throw new Error("No llegó el aviso del reporte en vivo");
   marca("vivo_aviso");
@@ -183,15 +195,17 @@ await grabar("centro", 1920, 1080, async (marca) => {
   marca("cajon_vivo");
   await hasta(`!!document.querySelector('#cajonCuerpo .bloque')`, 15000);
   await espera(2600);
-  const cb = await caja("#cajonCuerpo");
-  await rueda(cb.x, cb.y, 900, 18, 3200);
-  await espera(1800);
-  await rueda(cb.x, cb.y, 1600, 22, 3600);
+  await desplaza("#cajonCuerpo", 520, 3000);
+  await espera(1200);
+  await desplaza("#cajonCuerpo", 700, 3200);
+  await espera(1400);
+  await desplaza("#cajonCuerpo", 2000, 3400);
   await espera(2200);
-  await new Promise((r) => hijo.on("exit", r));
+  await Promise.race([terminoHijo, espera(20000)]);
   try { idVivo = JSON.parse(salida.trim().split("\n").at(-1)).id; } catch {}
   await clicEn("#cerrarCajon", 800);
-  await espera(1200);
+  await espera(800);
+  await recentrar();
 
   // fila de atención
   marca("fila");
@@ -201,11 +215,11 @@ await grabar("centro", 1920, 1080, async (marca) => {
   marca("cajon_fila");
   await hasta(`!!document.querySelector('#cajonCuerpo .bloque')`, 15000);
   await espera(2500);
-  const cb2 = await caja("#cajonCuerpo");
-  await rueda(cb2.x, cb2.y, 700, 14, 2600);
+  await desplaza("#cajonCuerpo", 480, 2600);
   await espera(1800);
   await clicEn("#cerrarCajon", 800);
-  await espera(1000);
+  await espera(700);
+  await recentrar();
 
   // dependencias
   marca("dependencias");
@@ -216,8 +230,8 @@ await grabar("centro", 1920, 1080, async (marca) => {
   marca("medicion");
   await clicEn("#verMedicion", 900);
   await espera(3000);
-  const mv = await caja("#ventanaMedicion");
-  if (mv) { await rueda(mv.x, mv.y, 600, 12, 2400); await espera(1800); }
+  await desplaza("#ventanaMedicion", 520, 2600);
+  await espera(1600);
   await js(`document.getElementById('ventanaMedicion').close()`);
   await espera(900);
 
@@ -239,11 +253,10 @@ if (idVivo) {
   await grabar("cuadrilla", 1170, 2532, async (marca) => {
     marca("inicio");
     await espera(2500);
-    px = 200; py = 900;
-    await rueda(195, 500, 500, 16, 2600);
-    await espera(2000);
-    await rueda(195, 500, 700, 16, 2600);
-    await espera(2000);
+    await js(`window.scrollBy({ top: 330, behavior: 'smooth' })`);
+    await espera(2600);
+    await js(`window.scrollBy({ top: 420, behavior: 'smooth' })`);
+    await espera(3000);
   });
 }
 
